@@ -26,6 +26,11 @@
 | 5 | `prefer='local'`、max_tokens=20 | 本地 `LocalEngine` 作答，输出被硬截断 | 3.07 s | 无（未触发回退） | ✅ 符合；20 token 处直接断句，参数要按任务给够 |
 
 > 第 ② 组（关掉 Ollama 自动切云端）是本次最重要的证据：它证明「本地优先」不是赌博，而是自带兜底。
+>
+> **关于耗时和讲义里教师机参考值不一致**：讲义给的参考是本地 0.4–0.6s、关 Ollama 后切云端约 2.6s、`prefer="api"` 回退本地约 0.8s。
+> 本机实测（本地 3.39s / 回退 8.24s / 对称回退 11.66s）明显偏慢，原因是**本机是 8GB 内存无独显、100% CPU 跑 0.5b**，
+> 且我在 `llm.py` 里给每次调用加了「瞬时错误重试 1 次 + 1 秒间隔」（作业 1 的要求），失败路径必然比讲义示例多花几秒。
+> 讲义要求「按你的网络与密钥情况如实记录」，所以这里保留本机真实数字，不去凑参考值。
 
 ---
 
@@ -157,7 +162,7 @@ Max retries exceeded with url: /api/chat (Caused by NewConnectionError("... [Win
 
 | 档次 | 标准 | 本仓库情况 |
 |------|------|-----------|
-| **达标** | `llm.py` 有 `LocalEngine` / `APIEngine` / `LLM`；两个引擎都能调；异常有提示；本地失败能自动切云端且不崩溃 | ✅ 三个类齐全（`llm.py` 第 26/52/105 行）；第 1、2、4 组分别验证两引擎；异常都有 `print` 提示；第 2、3 组验证双向回退不崩 |
+| **达标** | `llm.py` 有 `LocalEngine` / `APIEngine` / `LLM`；两个引擎都能调；异常有提示；本地失败能自动切云端且不崩溃 | ✅ 三个类齐全（`llm.py` 第 26 行 `LocalEngine` / 第 52 行 `APIEngine` / 第 109 行 `LLM`）；第 1、4 组分别验证两引擎；异常都有 `print` 提示；第 2、3 组验证双向回退不崩 |
 | **良好** | `prefer` 参数可切换，回退双向；边界测试记录 ≥5 组含回退日志原文 | ✅ `prefer='local'/'api'` 均实测；5 组记录 + 原文日志（第 2、3 组含 `[首选引擎失败，自动切换]` 原文） |
 | **优秀** | 能说明「隐私任务走本地、复杂任务走云端」的判断依据（写进测试记录反思） | ✅ 见第四节反思 + 判断依据一句话总结 + W5 选型笔记 |
 
@@ -178,8 +183,8 @@ Max retries exceeded with url: /api/chat (Caused by NewConnectionError("... [Win
 | ① **import 阶段就报密钥错** | 在模块顶层就 `openai.OpenAI(...)`，只要没配密钥，`import llm` 就直接崩，本地模式也进不去 | 客户端**懒创建**：`__init__` 只置 `self.client = None`，真正调用云端时才 `_ensure_client()` 检查密钥 | `llm.py:67-78` |
 | ② **`except` 之后没有任何输出** | `except: pass` 静默失败，程序返回空结果，用户不知道发生了什么 | 三条纪律：捕获必 `print` 错误类型+内容 → 必要时切换引擎 → 最终 `raise last`，**绝不返回假结果** | `llm.py:122-131`、`llm.py:136-141` |
 | ③ **W7/W8 `from llm import LLM` 找不到模块** | 新一周的脚本里 `from llm import LLM` 报 `ModuleNotFoundError`，因为 `llm.py` 在 `week06_双引擎/` 里 | 根目录 `weekpath.py` 把 `week04_API`、`week05_LocalDeploy`、`week06_双引擎` 注册进 `sys.path`；**已实测** `import weekpath; from llm import LLM` 在仓库根目录跑通 | `../weekpath.py` |
-| ④ **没设 timeout** | Ollama 刚启动时模型还没装载，请求一直挂着不返回，课堂演示卡死 | 本地请求 `timeout=60`（首次装载 30 秒内完成）；模型名打错会返回 404，用 `raise_for_status()` 让错误当场暴露 | `llm.py:46`、`llm.py:48` |
-| ⑤ **没配密钥时云端也失败** | 没配密钥就发请求，必然 401，还把真实原因掩盖成「网络错误」 | 占位符守卫：密钥为空或以 `sk-xxxx` 开头时直接抛 `RuntimeError("未配置有效的 MINIMAX_API_KEY")`，**报错原因一眼可辨**，且不浪费一次请求 | `llm.py:70-75` |
+| ④ **本地调用一直转圈** | 没设 timeout，程序永久挂住；或者 Ollama 服务根本没起 / 模型没装载完 | 本地请求 `timeout=60`（首次装载 30 秒内完成，超时至少会报错而不是卡死）；模型名打错返回 404，用 `raise_for_status()` 让错误当场暴露；排查顺序：`ollama ps` 看模型是否装载 → 必要时 `ollama serve` | `llm.py:46`、`llm.py:48` |
+| ⑤ **回退到云端也失败**（没配密钥 / 余额不足） | 没配 `DEEPSEEK_API_KEY`（本项目是 `MINIMAX_API_KEY`）就发请求，必然 401；余额不足会返回 402。两者容易被笼统的「网络错误」掩盖 | 占位符守卫：密钥为空或以 `sk-xxxx` 开头时直接抛 `RuntimeError("未配置有效的 MINIMAX_API_KEY")`，**报错原因一眼可辨**，且不浪费一次请求；余额不足的 402 原文也会原样打印——**看报错原文别猜** | `llm.py:70-75` |
 
 > 五条里我原本踩了 ① 和 ③：第一次把 `openai.OpenAI()` 写在模块顶层，没配密钥时连 `import llm` 都失败；
 > 后来做 W7 脚本时又发现 `from llm import LLM` 在根目录跑不通，才补了根目录 `weekpath.py`。
