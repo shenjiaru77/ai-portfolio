@@ -55,6 +55,39 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 
 ---
 
+## 🚀 推送：GitHub + Gitee 双远程
+
+本仓库同时推送到两个平台，**每周作业提交后两个远程都要有提交记录**（老师按远端提交记录验收）。
+
+| 远程名 | 地址 | 认证方式 |
+|---|---|---|
+| `origin` | `https://github.com/shenjiaru77/ai-portfolio.git` | 系统凭据管理器（GCM），已登录 |
+| `gitee` | `https://gitee.com/shenjiaru/ai-portfolio.git` | Gitee 私人令牌（令牌文件在本地，不入库） |
+
+### 一条命令推两个地方
+
+```bash
+sh tools/push_all.sh          # 推 main 分支
+sh tools/push_all.sh main     # 指定分支
+```
+
+脚本会依次推 `origin` 和 `gitee`，最后打印三个 SHA 校验（本地 / GitHub / Gitee 必须一致）。
+
+### 首次配置 Gitee 令牌（只需一次）
+
+1. 在 <https://gitee.com/profile/personal_access_tokens> 生成令牌，权限只勾 **`projects`**
+2. 令牌复制到剪贴板后，在 PowerShell 执行：
+
+   ```powershell
+   Get-Clipboard | Set-Content -Encoding ascii C:\Users\shenj\AppData\Local\Temp\gitee_token.txt
+   ```
+
+3. 令牌只存在本机临时目录，**不进仓库、不进聊天记录**
+
+> ⚠️ 令牌一旦泄露（贴在聊天、发到群里），请到令牌页**删除并重新生成**。
+
+---
+
 ## 📝 说明
 
 每个周文件夹内都有自己的 `README.md`，写清本周做了什么、产出什么、学到什么。
