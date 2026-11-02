@@ -55,23 +55,23 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 
 ---
 
-## 🚀 推送：GitHub + Gitee 双远程
+## 🚀 推送：Gitee 远程
 
-本仓库同时推送到两个平台，**每周作业提交后两个远程都要有提交记录**（老师按远端提交记录验收）。
+每周作业提交后，把提交推送到 **Gitee**（老师按远端提交记录验收）。
 
-| 远程名 | 地址 | 认证方式 |
-|---|---|---|
-| `origin` | `https://github.com/shenjiaru77/ai-portfolio.git` | 系统凭据管理器（GCM），已登录 |
-| `gitee` | `https://gitee.com/shenjiaru/ai-portfolio.git` | Gitee 私人令牌（令牌文件在本地，不入库） |
+| 远程名 | 地址 | 认证方式 | 状态 |
+|---|---|---|---|
+| `gitee` | `https://gitee.com/shenjiaru/ai-portfolio.git` | Gitee 私人令牌（令牌文件在本地，不入库） | **主推送目标** |
+| `origin` | `https://github.com/shenjiaru77/ai-portfolio.git` | 系统凭据管理器（GCM） | 保留为备份，当前不推送 |
 
-### 一条命令推两个地方
+### 一条命令推送
 
 ```bash
 sh tools/push_all.sh          # 推 main 分支
 sh tools/push_all.sh main     # 指定分支
 ```
 
-脚本会依次推 `origin` 和 `gitee`，最后打印三个 SHA 校验（本地 / GitHub / Gitee 必须一致）。
+脚本推 `gitee`，并打印本地 / Gitee 两个 SHA 校验（必须一致）。
 
 ### 首次配置 Gitee 令牌（只需一次）
 
