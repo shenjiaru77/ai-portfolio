@@ -9,7 +9,7 @@
 | 周次 | 文件夹 | 主题 | 核心产出 |
 |------|--------|------|----------|
 | W1 | [week01_仓库初始化/](week01_仓库初始化/) | 仓库初始化与 AI 任务单 | `hello.py`、`ai.任务单.md` |
-| W2 | [week02_Prompt-library/](week02_Prompt-library/) | Prompt 工程 | 8 个学科模板 + `prompt_iteration_log.md` 迭代实录 |
+| W2 | [prompt-library/](prompt-library/) | Prompt 工程 | 8 个学科模板 + `prompt_iteration_log.md` 迭代实录 |
 | W3 | [week03_AI结对编程/](week03_AI结对编程/) | AI 结对编程 | `vocab_tool.py`、语法卡片 W3 |
 | W4 | [week04_API/](week04_API/) | 第一次 API 调用 | `week4_api_bot.py`、密钥安全自查表 |
 | W5 | [week05_LocalDeploy/](week05_LocalDeploy/) | 本地部署入门 | `ollama_notes.md`（本地 vs 云端对比） |

@@ -61,7 +61,7 @@ def data_path(filename, base=None):
 
 
 # 固定三行：注册各周目录进 sys.path，跨周 import 才找得到
-for _week in ("week01_仓库初始化", "week02_Prompt-library", "week03_AI结对编程",
+for _week in ("week01_仓库初始化", "prompt-library", "week03_AI结对编程",
               "week04_API", "week05_LocalDeploy", "week06_双引擎", "week07_RAG"):
     _p = os.path.join(ROOT, _week)
     if os.path.isdir(_p) and _p not in sys.path:

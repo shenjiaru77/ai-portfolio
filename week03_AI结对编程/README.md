@@ -76,7 +76,7 @@ PPT 第 14 页三份作业：
 | 作业 3 | 语法要点用 Anki 或手写卡片复习 | [语法卡片_W3_手写版.txt](语法卡片_W3_手写版.txt)、[语法卡片_W3_Anki导入.tsv](语法卡片_W3_Anki导入.tsv) |
 
 > 注：PPT 第 2 页说「上周你攒下了 6 个提示词模板」——那些 `.md` 模板属于**第 2 周**，
-> 已归档在 [week02_Prompt-library/prompt-library/](../week02_Prompt-library/prompt-library/)（实际做了 8 个）。
+> 已归档在 [prompt-library/](../prompt-library/)（实际做了 8 个）。
 
 ## 本周最大的收获
 
