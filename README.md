@@ -64,14 +64,15 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 | `gitee` | `https://gitee.com/shenjiaru/ai-portfolio.git` | Gitee 私人令牌（令牌文件在本地，不入库） | **主推送目标** |
 | `origin` | `https://github.com/shenjiaru77/ai-portfolio.git` | 系统凭据管理器（GCM） | 保留为备份，当前不推送 |
 
-### 一条命令推送
+### 推送方式
+
+推送脚本只放在**本机**，仓库里不保留任何带凭据逻辑的文件：
 
 ```bash
-sh tools/push_all.sh          # 推 main 分支
-sh tools/push_all.sh main     # 指定分支
+sh /c/Users/shenj/AppData/Local/Temp/dsh_push/push_gitee.sh main
 ```
 
-脚本推 `gitee`，并打印本地 / Gitee 两个 SHA 校验（必须一致）。
+推送后脚本会打印本地 / Gitee 两个 SHA 校验（必须一致）。
 
 ### 首次配置 Gitee 令牌（只需一次）
 
