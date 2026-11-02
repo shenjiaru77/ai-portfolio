@@ -44,6 +44,10 @@ env/
 *.log
 # chat_log.txt  # 已提交到仓库
 
+# RAG 向量库（W7：建库产物，可随时 rebuild 出来，不入库）
+chroma_db/
+*.chroma
+
 # macOS
 .DS_Store
 

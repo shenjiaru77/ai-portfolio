@@ -9,11 +9,12 @@
 | 周次 | 文件夹 | 主题 | 核心产出 |
 |------|--------|------|----------|
 | W1 | [week01_仓库初始化/](week01_仓库初始化/) | 仓库初始化与 AI 任务单 | `hello.py`、`ai.任务单.md` |
-| W2 | [week02_Prompt工程/](week02_Prompt工程/) | Prompt 工程 | 8 个学科模板 + `prompt_iteration_log.md` 迭代实录 |
+| W2 | [week02_Prompt-library/](week02_Prompt-library/) | Prompt 工程 | 8 个学科模板 + `prompt_iteration_log.md` 迭代实录 |
 | W3 | [week03_AI结对编程/](week03_AI结对编程/) | AI 结对编程 | `vocab_tool.py`、语法卡片 W3 |
 | W4 | [week04_API/](week04_API/) | 第一次 API 调用 | `week4_api_bot.py`、密钥安全自查表 |
 | W5 | [week05_LocalDeploy/](week05_LocalDeploy/) | 本地部署入门 | `ollama_notes.md`（本地 vs 云端对比） |
 | W6 | [week06_双引擎/](week06_双引擎/) | 双引擎封装 | `llm.py`、5 组边界测试记录 |
+| W7 | [week07_RAG/](week07_RAG/) | RAG 入门 | `rag_qa.py`、6 组幻觉对照表 |
 
 ---
 
@@ -39,6 +40,10 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 ### W6 · 双引擎封装
 `LocalEngine + APIEngine + LLM`，`prefer` 一键切换，双向异常回退。
 
+### W7 · RAG 入门
+把《等级标准》节选做成知识库：加载 → 分块 → 向量化 → 检索 → 生成，
+生成环节复用 `llm.ask()`。**6 组幻觉对照：裸答 6/6 出错，RAG 答 6/6 正确且带出处**。
+
 ---
 
 ## 🔧 环境与密钥
@@ -46,6 +51,7 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 - `weekpath.py`（根目录）：统一加载 `.env`、把各周目录注册进 `sys.path`，供跨周 import
 - `.env`：**只在本地**，已被 `.gitignore` 忽略，绝不提交
 - 依赖：`openai`、`requests`、`python-dotenv`；本地模型用 Ollama
+- W7 额外需要嵌入模型：`ollama pull nomic-embed-text`（W7 的 RAG 用它做本地向量化）
 
 ---
 

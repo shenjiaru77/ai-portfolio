@@ -9,7 +9,7 @@
 
 - [ ] **`prompt-library/` 下至少有 6 个 `.md` 模板文件**
   - 实际有 **8 个**（HSK阅读出题 / 作业批改 / 生词筛查 / 教案设计 / 口语对话生成 / 句子改写练习 / 近义词辨析 / 文化小短文）
-  - 目录位置必须是 `week02_Prompt工程/prompt-library/`
+  - 目录位置必须是 `week02_Prompt-library/prompt-library/`
 
 - [ ] **每个模板都有四段，缺一不可**
   - `## 提示词`（角色 + 任务 + 要求 + 示例/格式）
@@ -27,7 +27,7 @@
 ### 二、交付物 2 · 迭代实录（评分依据）
 
 - [ ] **`prompt_iteration_log.md` 存在，且放在 `prompt-library/` 内**
-  - 路径：`week02_Prompt工程/prompt-library/prompt_iteration_log.md`
+  - 路径：`week02_Prompt-library/prompt-library/prompt_iteration_log.md`
 
 - [ ] **至少 1 个场景、≥3 轮迭代**
   - 主场景「HSK 阅读出题」共 **4 轮**（R1→R4）
@@ -59,7 +59,7 @@
   - 证据：本周的提交记录 + `W2_提交历史备份.txt`
 
 - [ ] **仓库结构「每周一个独立文件夹，不混放」**
-  - `week02_Prompt工程/` 独立成夹，与第 1/3/4/5/6 周互不掺杂
+  - `week02_Prompt-library/` 独立成夹，与第 1/3/4/5/6 周互不掺杂
 
 - [ ] ☐ **给同组同学的仓库点一个 Star**（需本人操作，AI 无法代做）
   - 打开同学仓库主页 → 右上角 **Star** → 按钮变黄即成功
