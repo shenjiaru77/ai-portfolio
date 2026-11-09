@@ -50,40 +50,58 @@ class LocalEngine:
 
 
 class APIEngine:
-    """云端引擎：OpenAI 兼容接口（本作业用 MiniMax）。
+    """云端引擎：OpenAI 兼容接口（MiniMax / DeepSeek 两家通用）。
 
-    客户端按需创建——没配密钥时不能连纯本地模式都进不去。
+    选哪家不用改代码：看 .env 里有哪把密钥 —— 有 DEEPSEEK_API_KEY 就走 DeepSeek，
+    否则走 MINIMAX_API_KEY；也可用 API_PROVIDER / API_BASE_URL / API_MODEL 显式指定。
+    上层 llm.ask() 一行都不用动 —— 这就是封装的收益。
     """
 
-    # 课程模板用 DeepSeek；这里用 MiniMax（同样 OpenAI 兼容）。
-    # 换回课程模板的 DeepSeek 只需改这三处：
-    #   BASE_URL = "https://api.deepseek.com/v1"
-    #   MODEL = "deepseek-chat"
-    #   密钥改读 DEEPSEEK_API_KEY（.env 里同名）
-    # 上层 llm.ask() 一行都不用动 —— 这就是封装的收益。
-    BASE_URL = "https://www.minimax.cn/v1"
-    MODEL = "MiniMax-M2.7"
+    # 名字: (base_url, model, 密钥环境变量名)
+    PROVIDERS = {
+        "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat", "DEEPSEEK_API_KEY"),
+        "minimax": ("https://www.minimax.cn/v1", "MiniMax-M2.7", "MINIMAX_API_KEY"),
+    }
 
     def __init__(self):
         self.client = None  # 先不建客户端！
+        name = (os.getenv("API_PROVIDER", "").strip().lower()
+                or self._pick_provider())
+        base, model, key_env = self.PROVIDERS.get(name, self.PROVIDERS["minimax"])
+        self.name = name
+        self.base_url = os.getenv("API_BASE_URL", base)
+        self.model = os.getenv("API_MODEL", model)
+        self.key_env = key_env
+
+    @classmethod
+    def _pick_provider(cls):
+        """按 .env 里实际配了哪把密钥来选，占位符不算。"""
+        for name in ("deepseek", "minimax"):
+            key = os.getenv(cls.PROVIDERS[name][2], "").strip()
+            if key and not key.startswith("sk-xxxx"):
+                return name
+        return "minimax"
 
     def _ensure_client(self):
         if self.client is None:
-            key = os.getenv("MINIMAX_API_KEY", "").strip()
+            key = os.getenv(self.key_env, "").strip()
             if not key or key.startswith("sk-xxxx"):
-                raise RuntimeError("未配置有效的 MINIMAX_API_KEY")
-            self.client = openai.OpenAI(base_url=self.BASE_URL, api_key=key)
+                raise RuntimeError("未配置有效的 %s" % self.key_env)
+            self.client = openai.OpenAI(base_url=self.base_url, api_key=key)
 
-    def ask(self, prompt, temperature=0.7, max_tokens=800):
+    def ask(self, prompt, temperature=0.7, max_tokens=None):
         self._ensure_client()  # 第一次真调用才建客户端
+        if max_tokens is None:
+            # 云端写答案不受本地显存限制，默认给宽一点，避免长答案被截断
+            max_tokens = int(os.getenv("API_MAX_TOKENS", "1500"))
         r = self.client.chat.completions.create(
-            model=self.MODEL,
+            model=self.model,
             messages=[{"role": "user", "content": prompt}],
             temperature=temperature,
             max_tokens=max_tokens,
         )
         content = r.choices[0].message.content
-        # MiniMax 会带 <think>...</think> 思考标签，去掉只留回答
+        # 推理型模型会带 <think>...</think> 思考标签，去掉只留回答
         return re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
 
 
