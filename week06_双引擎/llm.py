@@ -35,6 +35,9 @@ class LocalEngine:
     def ask(self, prompt, temperature=0.7, max_tokens=800):
         session = requests.Session()
         session.trust_env = False  # 机房/校园网代理会把 localhost 也送去代理
+        # 超时可配：默认 60 秒够 0.5b 用；换更大的本地模型（如 1.5b）在 8GB 纯 CPU 上
+        # 生成会明显变慢，用 LOCAL_TIMEOUT=180 放宽，避免「模型还没答完就被掐断」。
+        timeout = int(os.getenv("LOCAL_TIMEOUT", "60"))
         r = session.post(
             self.host + "/api/chat",
             json={
@@ -43,7 +46,7 @@ class LocalEngine:
                 "options": {"temperature": temperature, "num_predict": max_tokens},
                 "stream": False,
             },
-            timeout=60,  # 首次装载模型可能要 30 秒，不设超时会永久卡住
+            timeout=timeout,  # 首次装载模型可能要 30 秒，不设超时会永久卡住
         )
         r.raise_for_status()  # 模型名打错返回 404，让错误当场暴露
         return r.json()["message"]["content"]
