@@ -1,0 +1,17 @@
+# 第 8 周 阶段项目一 · 依赖清单
+# 装法：pip install -r requirements.txt
+
+# ---- 第七周 RAG 知识库（讲义指定的标准形态）----
+langchain
+langchain-community
+langchain-chroma
+chromadb
+langchain-ollama
+
+# ---- 第四～六周 API 与双引擎 ----
+openai
+requests
+python-dotenv
+
+# ---- 轻量向量库后端（不装上面那套 langchain/chroma 时也能跑）----
+numpy

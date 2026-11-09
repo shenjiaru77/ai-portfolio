@@ -41,9 +41,11 @@ from llm import LLM         # 第六周的模块，靠 weekpath 才能 import �
 
 # ---------------------------------------------------------------- 配置
 
-CORPUS = weekpath.data_path("等级标准节选.txt")            # 不依赖当前工作目录
 HERE = os.path.dirname(os.path.abspath(__file__))
-PERSIST = os.path.join(HERE, "chroma_db")                  # 建库结果（.gitignore 已排除）
+# 语料目录：默认本周 data/，可用 RAG_CORPUS_DIR 覆盖（第八周靠它换知识库）
+CORPUS_DIR = os.getenv("RAG_CORPUS_DIR") or os.path.join(HERE, "data")
+CORPUS = os.path.join(CORPUS_DIR, "等级标准节选.txt")     # 不依赖当前工作目录
+PERSIST = os.path.join(os.path.dirname(CORPUS_DIR), "chroma_db")   # 建库结果（.gitignore 已排除）
 EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")  # 本地嵌入模型，数据不出本机
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 
@@ -63,13 +65,25 @@ PROMPT_TEMPLATE = (
 
 # ---------------------------------------------------------------- ① 加载
 
-def load_documents(corpus=CORPUS):
-    """① 加载：把学科文本读进程序（返回 [ {'text':..., 'source':...} ]）。"""
+def load_documents(corpus=None):
+    """① 加载：把语料读进程序（返回 [ {'text':..., 'source':...} ]）。
+
+    corpus 是文件就只读它；是目录就把目录下所有 .md/.txt/.csv 都读进来
+    （第八周用 RAG_CORPUS_DIR 指向自己的 knowledge/ 就靠这一段）。
+    """
+    corpus = corpus or CORPUS_DIR
+    if os.path.isdir(corpus):
+        docs = []
+        for name in sorted(os.listdir(corpus)):
+            if not name.lower().endswith((".md", ".txt", ".csv")):
+                continue
+            with open(os.path.join(corpus, name), encoding="utf-8") as f:
+                docs.append({"text": f.read(), "source": name})
+        return docs
     if not os.path.exists(corpus):
         raise FileNotFoundError("找不到语料文件：%s" % corpus)
     with open(corpus, encoding="utf-8") as f:
-        text = f.read()
-    return [{"text": text, "source": os.path.basename(corpus)}]
+        return [{"text": f.read(), "source": os.path.basename(corpus)}]
 
 
 # ---------------------------------------------------------------- ② 分块
@@ -210,7 +224,7 @@ class LangChainRetriever:
         self._retriever = retriever
 
     @classmethod
-    def build(cls, corpus=CORPUS, model=EMBED_MODEL, rebuild=False):
+    def build(cls, corpus=CORPUS_DIR, model=EMBED_MODEL, rebuild=False):
         from langchain_chroma import Chroma
         from langchain_community.document_loaders import TextLoader
         from langchain_ollama import OllamaEmbeddings
@@ -221,7 +235,17 @@ class LangChainRetriever:
             vs = Chroma(collection_name="week07", persist_directory=PERSIST,
                         embedding_function=emb)
         else:
-            docs = TextLoader(corpus, encoding="utf-8").load()
+            if os.path.isdir(corpus):
+                # 目录语料（第八周 knowledge/）：逐个文件加载，来源写进 metadata
+                docs = []
+                for name in sorted(os.listdir(corpus)):
+                    if not name.lower().endswith((".md", ".txt", ".csv")):
+                        continue
+                    d = TextLoader(os.path.join(corpus, name), encoding="utf-8").load()[0]
+                    d.metadata["source"] = name
+                    docs.append(d)
+            else:
+                docs = TextLoader(corpus, encoding="utf-8").load()
             splits = RecursiveCharacterTextSplitter(
                 chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP).split_documents(docs)
             vs = Chroma.from_documents(splits, emb, collection_name="week07",
@@ -312,7 +336,7 @@ def bare_answer(question, prefer="local", max_tokens=None):
 
 def cmd_build(rebuild=False):
     chunks = split_documents(load_documents())
-    print("① 加载：%s（%d 字）" % (os.path.basename(CORPUS), sum(len(c["text"]) for c in chunks)))
+    print("① 加载：%s（%d 字）" % (CORPUS_DIR, sum(len(c["text"]) for c in chunks)))
     print("② 分块：%d 段，每段约 %d 字，重叠 %d 字" % (len(chunks), CHUNK_SIZE, CHUNK_OVERLAP))
     print("   每段来源：", "、".join(sorted({c["source"] for c in chunks})))
     print("③ 向量化：%s（本地嵌入，数据不出本机）" % EMBED_MODEL)

@@ -15,6 +15,7 @@
 | W5 | [week05_LocalDeploy/](week05_LocalDeploy/) | 本地部署入门 | `ollama_notes.md`（本地 vs 云端对比） |
 | W6 | [week06_双引擎/](week06_双引擎/) | 双引擎封装 | `llm.py`、5 组边界测试记录 |
 | W7 | [week07_RAG/](week07_RAG/) | RAG 入门 | `rag_qa.py`、6 组幻觉对照表 |
+| W8 | [week08/](week08/) | 阶段项目一 · 问答助手 v1.0 | `assistant_v1.py`、README 四段式、v1.0 Release |
 
 ---
 
@@ -44,6 +45,12 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 把《等级标准》节选做成知识库：加载 → 分块 → 向量化 → 检索 → 生成，
 生成环节复用 `llm.ask()`。**6 组幻觉对照：裸答 6/6 出错，RAG 答 6/6 正确且带出处**。
 
+### W8 · 阶段项目一 · 学科智能问答助手 v1.0
+把 W2 提示词库、W6 双引擎、W7 知识库**用一层粘合层接起来**：`assistant_v1.py` 的
+`answer()` 只负责「先 retrieve → 再 build_prompt → 最后 ask」，加 `use_rag` 与 `prefer`
+两个开关即可切换「基于资料 / 纯对话」和「本地 / 云端」。配套 README 四段式、`requirements.txt`、
+v1.0 标签与 Release。
+
 ---
 
 ## 🔧 环境与密钥
@@ -55,24 +62,35 @@ Ollama 装进本机、按内存选模型、本地 vs 云端 5 问对比；量化
 
 ---
 
-## 🚀 推送：Gitee 远程
+## 🚀 推送：Gitee 主推送 + GitHub 镜像
 
-每周作业提交后，把提交推送到 **Gitee**（老师按远端提交记录验收）。
+每周作业提交后，把提交推送到 **Gitee**（老师按远端提交记录验收），并同步一份到 **GitHub** 镜像。
 
 | 远程名 | 地址 | 认证方式 | 状态 |
 |---|---|---|---|
 | `gitee` | `https://gitee.com/shenjiaru/ai-portfolio.git` | Gitee 私人令牌（令牌文件在本地，不入库） | **主推送目标** |
-| `origin` | `https://github.com/shenjiaru77/ai-portfolio.git` | 系统凭据管理器（GCM） | 保留为备份，当前不推送 |
+| `origin` | `https://github.com/shenjiaru77/ai-portfolio.git` | 系统凭据管理器（GCM） | 镜像，内容与 Gitee 保持一致 |
 
 ### 推送方式
 
-推送脚本只放在**本机**，仓库里不保留任何带凭据逻辑的文件：
+推送脚本只放在**本机**（`.vscode/` 目录，已被 `.gitignore` 排除，不会进仓库）：
 
 ```bash
-sh /c/Users/shenj/AppData/Local/Temp/dsh_push/push_gitee.sh main
+sh .vscode/push_both.sh          # 提交 + 推 Gitee + 同步 GitHub 镜像 + 校验三个 SHA
 ```
 
-推送后脚本会打印本地 / Gitee 两个 SHA 校验（必须一致）。
+在 VS Code 里更直接：**按 `Ctrl+Shift+B` → 选「推送：Gitee + GitHub 镜像」**。
+
+### 同步到 GitHub 镜像
+
+GitHub 上是 Gitee 的副本。若提示 `non-fast-forward`，说明 GitHub 上那条历史与本地分叉，
+用**强制推送**覆盖即可——Gitee 上的提交记录不受影响：
+
+```bash
+git push --force origin main
+```
+
+> 本机 `github.com` 需走系统代理，仓库的 `.git/config` 里已配置 `http.proxy`，VS Code 的 git 会自动沿用。
 
 ### 首次配置 Gitee 令牌（只需一次）
 
