@@ -101,4 +101,4 @@
 
 - 能跑的 `assistant_v1.py`（第八周 v1.0）
 - 这两个工具的输入输出定义（本文档）
-- 官方 RAG 流水线 5 行映射表（`rag_pipeline_map.md`）
+- 官方 RAG 流水线 5 行映射表（`rag_mapping.md`）

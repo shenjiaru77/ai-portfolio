@@ -110,9 +110,11 @@ python assistant_v1.py --chat                              # 交互模式
 | `prompts.py` | 第二周积木的落地：人设与场景提示词 |
 | `knowledge/` | 知识库 5 份学科资料 |
 | `answer_log.md` | 演示记录：≥3 个学科问题，含问题 / 模式 / 引擎 / 输出摘要 / 点评 |
-| `rag_pipeline_map.md` | 官方 RAG 流水线 ↔ 我的代码 5 行映射表（讲义全员最低要求） |
-| `reflect.md` | 300 字反思 + 我的 1 个改造点（对照官方教程，B 路径） |
-| `peer_review.md` | 第八周互评表（指定对象：魏恩彤） |
+| `read_notes.md` | 读数笔记：2-Step RAG 是什么 / C3 做了什么 / C4 做了什么（开源对照第 1 步产出） |
+| `rag_mapping.md` | 5 行映射表（开源对照第 2 步产出，第三列全是我自己代码的函数名） |
+| `reflect.md` | 300 字反思 + 具体组件名 + 我的改造点（开源对照第 3、4 步产出） |
+| `运行截图.png` | 改造后跑通的样子（真实终端输出） |
+| `peer_review.md` | 第八周互评表（指定对象：陈梓仪） |
 | `week09_preview.md` | 下周预习：希望助手拥有的 2 个工具（输入 / 输出写清） |
 | `requirements.txt` | 依赖清单 |
 | `.env.example` | 密钥模板（真实 .env 不入库） |
@@ -140,7 +142,7 @@ python assistant_v1.py --chat                              # 交互模式
 | git tag v1.0 已打并 push --tags | 远端标签页可见 v1.0 |
 | 网页端 Release 已发布 | 远端 Releases 页可见 v1.0 |
 | git status 无 .env；全程 commit + push | `.env` 在 `.gitignore` 里，未入库 |
-| 官方 RAG 流水线 5 行映射表已记下 | `rag_pipeline_map.md` |
+| 官方 RAG 流水线 5 行映射表已记下 | `rag_mapping.md` |
 
 ## 本周课后作业清单（对照讲义第十一节，下周四前）
 
@@ -149,4 +151,24 @@ python assistant_v1.py --chat                              # 交互模式
 | 作业 1 | 补全 assistant_v1.py 并跑通三问，各留一次成功输出；进阶加 use_rag 开/关对比记录 | `assistant_v1.py` + `answer_log.md`（每个问题都有 RAG / 纯对话两份输出） |
 | 作业 2 | 工程规范三件套；写 200 字说明「已知问题」为什么要诚实写 | 本文「已知问题」小节 + 「为什么『已知问题』要诚实写」200 字 |
 | 作业 3 | 按指定对象写互评表（只描述现象、不打分）；预习 W9 工具调用，列 2 个工具并写清输入输出 | `peer_review.md` + `week09_preview.md` |
-| 作业 4 | 分层选做：B 路径 = 只读官方文档 + llm-universe C3/C4，做 1 个改造点 | `rag_pipeline_map.md`（5 行映射表）+ `reflect.md`（300 字反思 + 改造点） |
+| 作业 4 | 分层选做（C 路径：浏览器读文档；另附我自己的 1 个改造点与运行证据） | `read_notes.md`（三句话读数）+ `rag_mapping.md`（5 行映射表，第三列是自己代码的真实函数名）+ `reflect.md`（300 字三问反思 + 具体组件名 + 改造点）+ `运行截图.png` |
+
+---
+
+## 引用与致谢
+
+> RAG 流水线设计参考 LangChain 官方 Retrieval 文档
+> （`https://docs.langchain.com/oss/python/deepagents/retrieval`）；
+> 知识库助手结构参考 Datawhale llm-universe C3/C4
+> （`https://github.com/datawhalechina/llm-universe`，**仅参考思路，未复制代码**）。
+
+- **LangChain 官方文档**：注明出处与链接即可引用其思路；本项目引用的是
+  「2-Step RAG = 检索总在生成之前」与「组件可替换（loaders / splitters / embeddings / vector stores
+  可以单独换，不必重写应用逻辑）」两处，没有复制示例代码。
+- **Datawhale `llm-universe` 仓库未附 LICENSE 文件**，按默认规则「保留所有权利」：
+  可以阅读、学思路、署名引用，**不可把它的代码复制进我的仓库、也不可当作自己的作业提交**。
+  本项目第三周的 `llm.py`（统一模型入口）与第七周的 `rag_qa.py`（分块→嵌入→检索）思路与它相通，
+  但代码全部是我自己写的。
+- **引用格式**：写文档时注明「哪一天、在哪个地址读到的」——本次读数记录在 `read_notes.md`，
+  因为官网页面会改版（任务单给的旧地址现在已经换成 Deep Agents 教程了）。
+- **红线**：`.env` / 密钥不入仓，一票否决；提交前 `git status` 自查（本次自查结果见下）。
