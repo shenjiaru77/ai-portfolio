@@ -1,0 +1,3 @@
+# W9 工具调用（tool_agent.py）依赖
+openai>=1.0
+python-dotenv
