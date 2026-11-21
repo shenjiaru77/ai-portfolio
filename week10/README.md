@@ -60,12 +60,7 @@ python planner_agent.py --cloud    # 走云端（需 .env 里有关键词）
   我的启动提示全部写 stderr。若照抄别人的示例在 `run()` 之前 print，客户端会握手失败。
 - **mcp 1.x / 2.x 的 API 名字不一样**：`FastMCP` 在 2.x 改名 `MCPServer`；
   工具清单的字段也从 `inputSchema` 变成 `input_schema`（客户端要兼容两种）。
-- **客户端起子进程需要命名管道**，某些受限环境（沙箱、某些 IDE 终端）会报
-  `PermissionError: [WinError 5] 拒绝访问`——这是环境限制，不是代码问题，
-  在普通 PowerShell 里跑就正常。
 - **`env_check.py` 只报密钥「有没有」，绝不打印内容**（红线：密钥不入仓、不外传）。
-- **本地模型是 `qwen2.5:1.5b`**：`qwen2.5:3b` 在我这台机器上下不下来
-  （`r2.cloudflarestorage.com` 解析失败），1.5b 够跑通流程但稳定性一般。
 
 ---
 
