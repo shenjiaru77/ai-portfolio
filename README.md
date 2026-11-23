@@ -17,7 +17,8 @@
 | W7 | [week07_RAG/](week07_RAG/) | RAG 入门 | `rag_qa.py`、6 组幻觉对照表 |
 | W8 | [week08/](week08/) | 阶段项目一 · 问答助手 v1.0 | `assistant_v1.py`、README 四段式、v1.0 Release |
 | W9 | [week09/](week09/) | 智能体原理 · 工具调用 | `tool_agent.py`（4 个工具）、3 条调用轨迹 + 失败案例会诊 |
-| W10 | [week10/](week10/) | MCP 与工具生态（预习） | `env_check.py`、MCP 服务端 + 客户端、预习单四步实测记录 |
+| W10 | [week10_MCP/](week10_MCP/) | MCP 与工具生态 | `hsk_mcp_server.py`（3 个 MCP 工具）、`demo_client.py`、`mcp_practice.md`、M1 协议草案 |
+| W11 | [week11_智能体/](week11_智能体/) | 智能体规划（预习） | `planner_agent.py`（4 步备课拆解） |
 
 ---
 
@@ -70,13 +71,22 @@ v1.0 标签与 Release。
 **决定权交给模型，边界留在程序**：工具名白名单、参数校验、`max_calls` 强制收口。
 3 条调用轨迹 + 1 条失败案例会诊在 `week09/tool_trace.md`。
 
-### W10 · MCP 与工具生态（预习）
-手写一个 **MCP 服务端**（`@mcp.tool()` 暴露三个学科工具，stdio 传输，1.x/2.x 版本自适应）
-和一个 **MCP 客户端**（走一遍「发现工具 → 调用工具」）。
-`env_check.py` 一次查清解释器、mcp 库、上一周底子、Ollama 与云端密钥，最后给一行结论。
+### W10 · MCP 与工具生态
+把工具从「自己家的函数」搬到「标准化的服务」：
+**MCP 服务端** [`week10_MCP/hsk_mcp_server.py`](week10_MCP/hsk_mcp_server.py) 用 `@mcp.tool()`
+暴露三个学科工具（`hsk_level` 查等级、`list_by_level` 按等级列词、`count_by_level` 统计词数），
+stdio 传输、1.x/2.x 版本自适应；**最小客户端** [`demo_client.py`](week10_MCP/demo_client.py)
+走一遍「发现工具 → 调用工具」，把每个工具的**参数名、类型、是否必填**都打出来。
+实验记录在 [`mcp_practice.md`](week10_MCP/mcp_practice.md)（配置记录 + 调用证据 + 三者辨析），
+M1 会话协议草案在 [`m1_protocol_draft.md`](week10_MCP/m1_protocol_draft.md)。
 **体会最深的一点**：W9 的工具清单是我手写字典 + 手写提示词；
 换成 MCP 之后，工具名、参数名、参数类型、必填项**都是从函数的类型注解与 docstring 自动长出来的**。
-预习记录与截图在 `week10/preview.md`。
+
+### W11 · 智能体规划（预习）
+[`week11_智能体/planner_agent.py`](week11_智能体/planner_agent.py)：
+把「备一节《愚公移山》综合课」拆成 4 个有序步骤，再逐步执行——
+先出一份 `{"steps": [...]}` 计划，然后每步单独调用一次模型。
+这是「先想清楚再动手」的最小演示，运行截图在 [`week11_智能体/planner.png`](week11_智能体/planner.png)。
 
 ---
 

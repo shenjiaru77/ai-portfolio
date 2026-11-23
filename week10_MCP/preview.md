@@ -33,7 +33,7 @@ MCP 不改变决策权的归属，它改变的是**工具从哪来、怎么被�
 ### 第 0 步 · 确认我在用哪个 Python
 
 ```
-$ python week10\env_check.py
+$ python week10_MCP\env_check.py
   当前解释器：C:\Users\shenj\AppData\Local\Programs\Python\Python311\python.exe
   版本：3.11.0
   （后面所有 python 命令都要用这一个解释器）
@@ -87,7 +87,7 @@ Name: mcp
 Version: 2.3.0
 ```
 
-**截图**：`week10/mcp_install.png`（真实终端截图）。
+**截图**：`week10_MCP/mcp_install.png`（真实终端截图）。
 
 **我的版本是 mcp 2.3.0**——和讲义里「教师机 2026-11-17 实测为 2.x 环境」一致，
 所以 `FastMCP` 那条命令必然失败，这是**正常的**，不是装坏了。
@@ -96,42 +96,37 @@ Version: 2.3.0
 ### 第 3 步 · 跑起 MCP 服务端
 
 ```
-$ cd week10\week10_MCP
-$ python hsk_mcp_server.py
-==============================================================
-  HSK 学科助手 · MCP 服务端
-  mcp 2.x（MCPServer）
-  暴露的工具：hsk_level / text_difficulty / hsk_standard
-  生词表：...\week10\week10_MCP\data\生词表.csv
-==============================================================
-  正在以 stdio 方式等待客户端连接……（卡住不退出就是成功，Ctrl+C 停止）
+> cd week10_MCP
+> python hsk_mcp_server.py
+==========================================================
+  HSK 学科工具 · MCP 服务端（MCPServer）
+  工具：hsk_level / list_by_level / count_by_level
+  数据：...\week10_MCP\data\生词表.csv（只读，离线）
+==========================================================
+  已启动，正在等客户端连接……（挂起不退出就是成功，Ctrl+C 停止）
 ```
 
-**截图**：`week10/mcp_server.png`（真实终端截图，停在「等待客户端连接」状态，不退出不报错 ✅）。
+**截图**：`week10_MCP/mcp_server.png`（真实终端截图，停在「等待客户端连接」状态，不退出不报错 ✅）。
 
 **我自己写的服务端**（讲义里的骨架是 57 行，我按同样的形状写，并加了一个细节）：
 **stdio 传输时 stdout 是协议通道，不能往上 print 任何东西**，否则会污染 JSON-RPC 流。
 所以我的启动提示全部写 **stderr**，终端上照样看得到，服务端也照样能正常握手。
 
 **顺带跑通了课上那 25 分钟实战的两个动作**（我提前试了一遍）：
-`week10/week10_MCP/mcp_client_demo.py` 会把服务端拉起来，用 stdio 管道连上去：
+`week10_MCP/demo_client.py` 会把服务端拉起来，用 stdio 管道连上去：
 
 ```
- 第 1 步 · 连接服务端并「发现」工具
-已连接：hsk-assistant
-服务端暴露 3 个工具：
-  · hsk_level          说明：查课程生词表里词语的 HSK 等级。
-        参数 word       类型：string（必填）
-  · text_difficulty    说明：评估一段课文的难度：给出生词覆盖率与超纲词列表。
-        参数 text       类型：string（必填）
-        参数 level      类型：string
-  · hsk_standard       说明：在《国际中文教育中文水平等级标准》节选里检索关键词所在的段落。
-        参数 keyword    类型：string（必填）
+第 1 步 · 发现工具
+工具列表： ['hsk_level', 'list_by_level', 'count_by_level']
+  · hsk_level        查询某个词属于 HSK 几级。          word   string 必填
+  · list_by_level    列出某一 HSK 等级的全部词汇。        level  string 必填
+  · count_by_level   统计某一 HSK 等级在生词表里有多少个词。 level  string 必填
 
- 第 2 步 · 调用工具
-  hsk_level({'word': '把'}) → 把 是 3 级
-  hsk_standard({'keyword': '词汇'}) → 一、语言量化指标总表（音节 / 汉字 / 词汇 / 语法）……
-  text_difficulty({'text': '惩山北之塞，出入之迂也。', 'level': '5'}) → 课文 10 字；生词覆盖率 0.0%……
+第 2 步 · 调用工具
+hsk_level({'word': '把'}) -> 把 -> 3 级
+list_by_level({'level': '4'}) -> 把字句、商量、感动、坚持
+list_by_level({'level': '1'}) -> 该等级暂无词汇
+count_by_level({'level': '4'}) -> HSK 4 级共 4 个词：把字句、商量、感动、坚持
 ```
 
 **这一步让我真正看见了 MCP 的价值**：客户端拿到的工具清单里，
@@ -148,7 +143,7 @@ MCP 把这个注解翻译成了工具清单里的 `{"word": {"type": "string"}}`
 
 ## 三、预习进阶（选做）：多步规划
 
-`week10/week11_智能体/planner_agent.py`：把「备一节《愚公移山》综合课」拆成 4 个有序步骤，再逐个执行。
+`week11_智能体/planner_agent.py`：把「备一节《愚公移山》综合课」拆成 4 个有序步骤，再逐个执行。
 
 - 走统一入口 `week06_双引擎/llm.py`（本地优先、云端兜底）
 - `python planner_agent.py` 走本地 Ollama；`--cloud` 走云端；`--plan` 只看拆解不执行
@@ -172,7 +167,7 @@ MCP 把这个注解翻译成了工具清单里的 `{"word": {"type": "string"}}`
 …
 ```
 
-**截图**：`week10/planner.png`（4 步拆解 + 第 1 步的展开输出）。
+**截图**：`week11_智能体/planner.png`（4 步拆解 + 第 1 步的展开输出）。
 
 **我的观察**：机制上它跑通了——**先出一份 4 步计划，再逐步执行**，
 这正是讲义说的「先想清楚再动手」：
@@ -186,18 +181,18 @@ MCP 把这个注解翻译成了工具清单里的 `{"word": {"type": "string"}}`
 
 | 交什么 | 我的产出 | 状态 |
 |--------|---------|------|
-| mcp 库装好 · 验证命令输出截图 | `week10/mcp_install.png`（`python -c "from mcp.server import MCPServer; print('mcp 2.x 路径 OK')"`） | ✅ |
-| 服务端跑起 · 启动后终端截图 | `week10/mcp_server.png`（停在「等待客户端连接」，不退出不报错） | ✅ |
+| mcp 库装好 · 验证命令输出截图 | `week10_MCP/mcp_install.png`（`python -c "from mcp.server import MCPServer; print('mcp 2.x 路径 OK')"`） | ✅ |
+| 服务端跑起 · 启动后终端截图 | `week10_MCP/mcp_server.png`（停在「等待客户端连接」，不退出不报错） | ✅ |
 | 三者辨析三句话 | 本文第一节（三句，各 20 字以内） | ✅ |
-| planner 预习截图（选做但推荐） | `week10/planner.png`（4 步拆解依次输出） | ✅ |
+| planner 预习截图（选做但推荐） | `week11_智能体/planner.png`（4 步拆解依次输出） | ✅ |
 
 ## 五、带什么来上课（预习单第六节）
 
 | 要带的 | 我这边的情况 |
 |--------|------------|
-| 一台装好 mcp 库、能跑 `hsk_mcp_server.py` 的电脑 | `mcp 2.3.0` 已装；`week10/week10_MCP/hsk_mcp_server.py` 一条命令能起 |
+| 一台装好 mcp 库、能跑 `hsk_mcp_server.py` 的电脑 | `mcp 2.3.0` 已装；`week10_MCP/hsk_mcp_server.py` 一条命令能起 |
 | 三句三者辨析 | 本文第一节（三句，各 20 字以内） |
 | 上一周能跑的 `tool_agent.py` | `week09/tool_agent.py` 完好，`env_check.py` 一行结论 `✔ 结论：可运行` |
 
 课上如果要看「客户端连上服务端 → 发现工具 → 调用工具」的效果，
-我这边的 `week10/week10_MCP/mcp_client_demo.py` 已经跑通，可以直接现场再跑一遍。
+我这边的 `week10_MCP/demo_client.py` 已经跑通，可以直接现场再跑一遍。
