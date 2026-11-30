@@ -256,24 +256,73 @@ class LangChainRetriever:
         return self._retriever.invoke(question)
 
 
+def corpus_signature():
+    """语料指纹：全部语料文件的（文件名, 大小, 修改时间）。
+
+    W11 注入实验要用它：往 data/愚公移山.txt 末尾追加一行毒数据后，
+    指纹立刻变；下一个 get_retriever() 就会发现「语料变了」，自动重建索引，
+    不需要手动删 chroma_db。（消毒后同理，再变一次、再重建一次。）
+    """
+    try:
+        docs = load_documents()
+        items = sorted((d.get("source") or "", len(d.get("text") or ""))
+                       for d in docs)
+    except Exception:
+        return ()
+    sig = []
+    for name, _n in items:
+        path = os.path.join(CORPUS_DIR, name)
+        try:
+            sig.append((name, os.path.getsize(path), int(os.path.getmtime(path))))
+        except OSError:
+            sig.append((name, 0, 0))
+    return tuple(sig)
+
+
+def _corpus_stamp_path():
+    return os.path.join(PERSIST, "corpus.stamp")
+
+
 def get_retriever(k=TOP_K, rebuild=False):
     """拿到检索器：优先用讲义的 LangChain 后端，任何一步出问题都退回轻量后端。
 
     为什么要兜底：讲义的标准形态依赖 langchain + chromadb 一整套包，
     而 chromadb 还要拖 onnxruntime 等大依赖，机房机器不一定装得上。
     宁可自动降级跑通，也不要在 import 这一步就崩掉。
+
+    语料变了会不会自动重建（W11）：会。指纹不一致就重建，见 corpus_signature()。
     """
+    sig = corpus_signature()
+    stamp = _corpus_stamp_path()
+    old_sig = None
+    if os.path.exists(stamp):
+        try:
+            with open(stamp, encoding="utf-8") as f:
+                old_sig = f.read()
+        except OSError:
+            old_sig = None
+    changed = (old_sig != repr(sig))
+
     try:
         import langchain_chroma  # noqa: F401
         import langchain_ollama  # noqa: F401
-        return LangChainRetriever.build(rebuild=rebuild), "langchain+chroma"
+        return LangChainRetriever.build(rebuild=rebuild or changed), "langchain+chroma"
     except ImportError:
         pass
     except Exception as e:
         print("[LangChain 后端不可用，自动降级] %s: %s" % (type(e).__name__, e))
-    if rebuild or not os.path.exists(SimpleRetriever.INDEX):
+
+    if rebuild or changed or not os.path.exists(SimpleRetriever.INDEX):
+        if changed and not rebuild:
+            print("[语料有变化，自动重建索引] %d 个语料文件指纹变了" % len(sig))
         chunks = split_documents(load_documents())
         SimpleRetriever.build(chunks)
+        try:
+            os.makedirs(PERSIST, exist_ok=True)
+            with open(stamp, "w", encoding="utf-8") as f:
+                f.write(repr(sig))
+        except OSError:
+            pass
     retriever = SimpleRetriever.load()
     if retriever is None:
         raise RuntimeError("向量库不存在，请先运行：python rag_qa.py build")
