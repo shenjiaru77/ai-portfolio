@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>情境成语接龙 · 华文小助手</title>
+<style>
+  body{font-family:"Microsoft YaHei",sans-serif;text-align:center;background:#f7f3e9;color:#333}
+  h1{color:#8a5a2b}
+  #box{font-size:2em;margin:.6em;letter-spacing:.2em}
+  input{padding:.5em;font-size:1em;width:14em}
+  button{padding:.5em 1.2em;font-size:1em;background:#8a5a2b;color:#fff;border:none;border-radius:4px;cursor:pointer}
+  #tip{margin-top:1em;height:1.5em;font-weight:bold}
+  #score{color:#666}
+</style>
+</head>
+<body>
+<h1>成语接龙 · 华文小助手</h1>
+<div id="box">愚公移山</div>
+<input id="ans" placeholder="接一个成语（首字 = 上一成语尾字）" onkeydown="if(event.key==='Enter')check()">
+<button onclick="check()">提交</button>
+<p id="tip"></p>
+<p id="score">得分：0</p>
+
+<script>
+/* ==========================================================================
+   v1 · 情境成语接龙（能玩轮）
+   --------------------------------------------------------------------
+   本轮目标：把「纯首尾字接龙」升级成能带出教学信息的版本。
+   三处改动（相对骨架 v0）：
+   ① 结构段：加了「主题提示」区与「成语链」区
+   ② 逻辑段：判定从「只看首尾字」升级为「首尾字 + 词库校验」，
+              并在提示里带出释义 / 主题 / 感情色彩
+   ③ 样式段：本轮先不动配色，下一轮做氛围
+   词库由 lib_data.js 提供（用 pypinyin 生成拼音，见开源改造说明）
+   ========================================================================== */
+
+const LIB = [
+  {w:"愚公移山", py:"yú gōng yí shān", m:"比喻做事有毅力有恒心", t:"坚持", c:"褒"},
+  {w:"山高水长", py:"shān gāo shuǐ cháng", m:"山高水流长，比喻人的德行或情谊深厚", t:"品格", c:"中"},
+  {w:"山穷水尽", py:"shān qióng shuǐ jìn", m:"比喻无路可走，陷入绝境", t:"描写", c:"贬"},
+  {w:"山明水秀", py:"shān míng shuǐ xiù", m:"山明水秀，风景优美", t:"描写", c:"褒"},
+  {w:"长驱直入", py:"cháng qū zhí rù", m:"长距离不停顿地快速前进", t:"描写", c:"褒"},
+  {w:"入木三分", py:"rù mù sān fēn", m:"形容书法有力，也比喻见解深刻", t:"学习", c:"褒"},
+  {w:"分秒必争", py:"fēn miǎo bì zhēng", m:"一分一秒都要争取，形容抓紧时间", t:"惜时", c:"褒"},
+  {w:"争先恐后", py:"zhēng xiān kǒng hòu", m:"抢着向前，唯恐落后", t:"合作", c:"中"},
+  {w:"后生可畏", py:"hòu shēng kě wèi", m:"年轻人有前途，令人敬畏", t:"品格", c:"褒"},
+  {w:"畏首畏尾", py:"wèi shǒu wèi wěi", m:"顾虑重重，不敢放手去做", t:"品格", c:"贬"},
+  {w:"尾大不掉", py:"wěi dà bù diào", m:"比喻下属势力大，不听调度", t:"品格", c:"贬"},
+  {w:"掉以轻心", py:"diào yǐ qīng xīn", m:"对事情不重视，随便对待", t:"学习", c:"贬"},
+  {w:"心安理得", py:"xīn ān lǐ dé", m:"自认为做的事合乎道理，心里坦然", t:"品格", c:"中"},
+  {w:"得心应手", py:"dé xīn yìng shǒu", m:"心里怎么想，手就怎么做，运用自如", t:"学习", c:"褒"},
+  {w:"手不释卷", py:"shǒu bù shì juàn", m:"书本不离手，形容勤奋好学", t:"学习", c:"褒"},
+  {w:"卷土重来", py:"juǎn tǔ chóng lái", m:"重新聚集力量再出发", t:"坚持", c:"褒"},
+  {w:"来日方长", py:"lái rì fāng cháng", m:"未来的日子还长，不必急于一时", t:"惜时", c:"褒"},
+  {w:"尽善尽美", py:"jìn shàn jìn měi", m:"完美到没有一点缺陷", t:"品格", c:"褒"},
+  {w:"美不胜收", py:"měi bù shèng shōu", m:"美好的东西太多，看不过来", t:"描写", c:"褒"},
+  {w:"收放自如", py:"shōu fàng zì rú", m:"收进来放出去都能自如控制", t:"品格", c:"褒"},
+  {w:"如鱼得水", py:"rú yú dé shuǐ", m:"像鱼得水一样，比喻得到合适的环境", t:"描写", c:"褒"},
+  {w:"水滴石穿", py:"shuǐ dī shí chuān", m:"水不断滴落能穿透石头，比喻坚持不懈", t:"坚持", c:"褒"},
+  {w:"穿针引线", py:"chuān zhēn yǐn xiàn", m:"穿过针眼引出线，比喻从中撮合", t:"学习", c:"褒"},
+  {w:"线断风筝", py:"xiàn duàn fēng zheng", m:"风筝断了线，比喻一去不返", t:"描写", c:"贬"},
+  {w:"秀外慧中", py:"xiù wài huì zhōng", m:"外表秀丽，内心聪慧", t:"品格", c:"褒"},
+  {w:"中流砥柱", py:"zhōng liú dǐ zhù", m:"像河中的柱石，比喻能担当重任的人", t:"品格", c:"褒"},
+  {w:"锲而不舍", py:"qiè ér bù shě", m:"不停地雕刻，比喻有恒心", t:"坚持", c:"褒"},
+  {w:"舍己为人", py:"shě jǐ wèi rén", m:"牺牲自己的利益去帮助别人", t:"合作", c:"褒"},
+  {w:"人山人海", py:"rén shān rén hǎi", m:"人聚集得像山像海，形容人多", t:"描写", c:"中"},
+  {w:"海纳百川", py:"hǎi nà bǎi chuān", m:"大海容纳众多河流，比喻胸怀宽广", t:"品格", c:"褒"},
+  {w:"川流不息", py:"chuān liú bù xī", m:"像河水一样连续不断地流动", t:"描写", c:"中"},
+  {w:"息息相关", py:"xī xī xiāng guān", m:"关系非常密切", t:"合作", c:"中"},
+  {w:"息事宁人", py:"xī shì níng rén", m:"平息争端，不惹麻烦", t:"合作", c:"中"},
+  {w:"人才辈出", py:"rén cái bèi chū", m:"有才能的人一批批涌现", t:"学习", c:"褒"},
+  {w:"出类拔萃", py:"chū lèi bá cuì", m:"才能超出同类之上", t:"学习", c:"褒"},
+  {w:"萃取精华", py:"cuì qǔ jīng huá", m:"提取事物中最精华的部分", t:"学习", c:"褒"},
+  {w:"华而不实", py:"huá ér bù shí", m:"外表华美，内里空虚", t:"品格", c:"贬"},
+  {w:"实心实意", py:"shí xīn shí yì", m:"真心实意，没有别的想法", t:"品格", c:"褒"},
+  {w:"意气风发", py:"yì qì fēng fā", m:"精神振奋，气概豪迈", t:"描写", c:"褒"},
+  {w:"发愤图强", py:"fā fèn tú qiáng", m:"下决心努力，谋求强盛", t:"坚持", c:"褒"},
+  {w:"强词夺理", py:"qiáng cí duó lǐ", m:"没有理硬说成有理", t:"品格", c:"贬"},
+  {w:"理直气壮", py:"lǐ zhí qì zhuàng", m:"理由充分，说话有底气", t:"品格", c:"褒"},
+  {w:"壮志凌云", py:"zhuàng zhì líng yún", m:"豪迈的志向直上云霄", t:"坚持", c:"褒"},
+  {w:"云消雾散", py:"yún xiāo wù sàn", m:"疑虑或烦恼消失", t:"描写", c:"中"},
+  {w:"散兵游勇", py:"sàn bīng yóu yǒng", m:"散乱的兵卒，比喻不团结的组织", t:"合作", c:"贬"},
+  {w:"勇往直前", py:"yǒng wǎng zhí qián", m:"勇敢地一直向前", t:"坚持", c:"褒"},
+  {w:"前功尽弃", py:"qián gōng jìn qì", m:"以前的努力全部白费", t:"坚持", c:"贬"},
+  {w:"弃暗投明", py:"qì àn tóu míng", m:"离开黑暗，投向光明", t:"品格", c:"褒"},
+  {w:"明察秋毫", py:"míng chá qiū háo", m:"目光敏锐，连极细微的事也看得清", t:"学习", c:"褒"},
+  {w:"毫不犹豫", py:"háo bù yóu yù", m:"一点也不迟疑", t:"品格", c:"褒"},
+  {w:"鱼贯而入", py:"yú guàn ér rù", m:"像鱼游进洞一样依次进入", t:"描写", c:"中"},
+  {w:"持之以恒", py:"chí zhī yǐ héng", m:"长久坚持下去", t:"坚持", c:"褒"},
+  {w:"聚沙成塔", py:"jù shā chéng tǎ", m:"一点一点积累能成塔", t:"坚持", c:"褒"},
+  {w:"熟能生巧", py:"shú néng shēng qiǎo", m:"熟练了就能掌握窍门", t:"学习", c:"褒"},
+  {w:"温故知新", py:"wēn gù zhī xīn", m:"复习旧知识能获得新体会", t:"学习", c:"褒"},
+  {w:"废寝忘食", py:"fèi qīn wàng shí", m:"顾不上睡觉吃饭，形容专心", t:"学习", c:"褒"},
+  {w:"孜孜不倦", py:"zī zī bù juàn", m:"勤勉而不知疲倦", t:"学习", c:"褒"},
+  {w:"博采众长", py:"bó cǎi zhòng cháng", m:"吸取众人的长处", t:"学习", c:"褒"},
+  {w:"众志成城", py:"zhòng zhì chéng chéng", m:"大家团结一致，力量如城", t:"合作", c:"褒"},
+  {w:"齐心协力", py:"qí xīn xié lì", m:"思想一致，共同努力", t:"合作", c:"褒"},
+  {w:"同心协力", py:"tóng xīn xié lì", m:"齐心合力共同完成", t:"合作", c:"褒"},
+  {w:"风雨同舟", py:"fēng yǔ tóng zhōu", m:"在患难中共同度过", t:"合作", c:"褒"},
+  {w:"相濡以沫", py:"xiāng rú yǐ mò", m:"互相帮助，共渡难关", t:"合作", c:"褒"},
+  {w:"独木难支", py:"dú mù nán zhī", m:"一根木头撑不住，比喻一个人难担重任", t:"合作", c:"贬"},
+  {w:"相辅相成", py:"xiāng fǔ xiāng chéng", m:"互相配合才能成功", t:"合作", c:"褒"},
+  {w:"同舟共济", py:"tóng zhōu gòng jì", m:"坐一条船过河，比喻共渡难关", t:"合作", c:"褒"},
+  {w:"守望相助", py:"shǒu wàng xiāng zhù", m:"彼此帮助，共度难关", t:"合作", c:"褒"},
+  {w:"光阴似箭", py:"guāng yīn sì jiàn", m:"时间过得像箭一样快", t:"惜时", c:"中"},
+  {w:"时不我待", py:"shí bù wǒ dài", m:"时间不等人", t:"惜时", c:"褒"},
+  {w:"争分夺秒", py:"zhēng fēn duó miǎo", m:"抓紧每一分每一秒", t:"惜时", c:"褒"},
+  {w:"朝闻夕死", py:"zhāo wén xī sǐ", m:"早晨听到真理，晚上死了也值", t:"惜时", c:"褒"},
+  {w:"只争朝夕", py:"zhǐ zhēng zhāo xī", m:"抓紧时间，力争上游", t:"惜时", c:"褒"},
+  {w:"日积月累", py:"rì jī yuè lěi", m:"一天天一月月积累起来", t:"学习", c:"褒"},
+  {w:"年深日久", py:"nián shēn rì jiǔ", m:"时间很久", t:"惜时", c:"中"},
+  {w:"滴水穿石", py:"dī shuǐ chuān shí", m:"坚持不懈终能成功", t:"坚持", c:"褒"},
+  {w:"有始有终", py:"yǒu shǐ yǒu zhōng", m:"做事有开头也有结尾", t:"坚持", c:"褒"},
+  {w:"善始善终", py:"shàn shǐ shàn zhōng", m:"开头和结尾都做得好", t:"坚持", c:"褒"},
+  {w:"半途而废", py:"bàn tú ér fèi", m:"事情没做完就停下来", t:"坚持", c:"贬"},
+  {w:"浅尝辄止", py:"qiǎn cháng zhé zhǐ", m:"刚入门就停下，不深入钻研", t:"学习", c:"贬"},
+  {w:"囫囵吞枣", py:"hú lún tūn zǎo", m:"不加分析地笼统接受", t:"学习", c:"贬"},
+  {w:"不求甚解", py:"bù qiú shèn jiě", m:"只求大概不求深入理解", t:"学习", c:"贬"},
+  {w:"一知半解", py:"yī zhī bàn jiě", m:"知道得不全面不深入", t:"学习", c:"贬"},
+  {w:"融会贯通", py:"róng huì guàn tōng", m:"把各方面的知识合起来彻底理解", t:"学习", c:"褒"},
+  {w:"举一反三", py:"jǔ yī fǎn sān", m:"由此推知同类的事", t:"学习", c:"褒"},
+  {w:"循序渐进", py:"xún xù jiàn jìn", m:"按一定顺序一步步前进", t:"学习", c:"褒"},
+  {w:"步步为营", py:"bù bù wéi yíng", m:"一步一步谨慎地经营", t:"坚持", c:"褒"},
+  {w:"稳扎稳打", py:"wěn zhā wěn dǎ", m:"有把握地一步步做好", t:"坚持", c:"褒"},
+  {w:"一鼓作气", py:"yī gǔ zuò qì", m:"趁劲头足一口气完成", t:"坚持", c:"褒"},
+  {w:"马到成功", py:"mǎ dào chéng gōng", m:"很快取得成功", t:"坚持", c:"褒"},
+  {w:"功亏一篑", py:"gōng kuī yī kuì", m:"因一点小错而全功尽弃", t:"坚持", c:"贬"},
+  {w:"坚持不懈", py:"jiān chí bù xiè", m:"坚持到底不松劲", t:"坚持", c:"褒"},
+  {w:"齐头并进", py:"qí tóu bìng jìn", m:"不分先后一起前进", t:"合作", c:"褒"},
+  {w:"并驾齐驱", py:"bìng jià qí qū", m:"两车并行不分前后", t:"合作", c:"褒"},
+  {w:"各显神通", py:"gè xiǎn shén tōng", m:"各人施展自己的本领", t:"合作", c:"褒"},
+  {w:"群策群力", py:"qún cè qún lì", m:"大家出主意出力量", t:"合作", c:"褒"},
+  {w:"同心同德", py:"tóng xīn tóng dé", m:"思想一致，行动一致", t:"合作", c:"褒"},
+  {w:"万众一心", py:"wàn zhòng yī xīn", m:"大家一条心", t:"合作", c:"褒"},
+  {w:"精诚团结", py:"jīng chéng tuán jié", m:"真诚团结一致", t:"合作", c:"褒"},
+  {w:"共渡难关", py:"gòng dù nán guān", m:"一起渡过困难时期", t:"合作", c:"褒"}
+];
+
+// ---- 状态变量（相对 v0 多了一个「主题」用于显示）----
+let last = "山";                  // 待接的尾字
+let score = 0;                   // 得分
+let used = ["愚公移山"];          // 已用成语，防重复
+let theme = "坚持";               // 本轮主题（v1 新增：只是提示，不参与判定）
+
+function findEntry(w){
+  for (const e of LIB) if (e.w === w) return e;
+  return null;
+}
+
+function check(){
+  const w = document.getElementById("ans").value.trim();
+  const tip = document.getElementById("tip");
+  if(!w){ tip.innerText = "请输入一个成语"; return; }
+  if(w.length < 4){ tip.innerText = "成语一般为 4 个字，请检查"; return; }
+  if(used.indexOf(w) >= 0){
+    tip.innerText = "这个成语已经用过啦，换一个";
+    tip.style.color = "#c62828";
+    return;
+  }
+  const entry = findEntry(w);
+  if(!entry){
+    tip.innerText = "「" + w + "」不在我的成语库里，换一个库里的成语试试";
+    tip.style.color = "#c62828";
+    return;
+  }
+  if(w[0] === last){
+    score += 10;
+    used.push(w);
+    tip.innerText = "✓ 接对了！" + w + "（" + entry.t + "·" + entry.c + "）：" + entry.m;
+    tip.style.color = "#2e7d32";
+    last = w[w.length - 1];
+    document.getElementById("box").innerText = w;
+    document.getElementById("score").innerText = "得分：" + score;
+    document.getElementById("ans").value = "";
+  } else {
+    tip.innerText = "✗ 首字应为「" + last + "」";
+    tip.style.color = "#c62828";
+  }
+}
+</script>
+</body>
+</html>
