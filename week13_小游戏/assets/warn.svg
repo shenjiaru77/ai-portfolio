@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="华文小助手 · 纠错">
+  <!-- 素材来源：本人自绘（纯手写 SVG）；纠错表情 = 纠错标签
+       注意：这里刻意「不带怒色」——纠错是「认真提醒」，不是「生气」 -->
+  <defs>
+    <style>
+      .face{fill:#FFE8C8;stroke:#8A5A2B;stroke-width:3}
+      .line{fill:none;stroke:#8A5A2B;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .glass{fill:#fff;fill-opacity:.55;stroke:#8A5A2B;stroke-width:2.5}
+      .pupil{fill:#3B2A1A}
+      .body{fill:#F2C879;stroke:#8A5A2B;stroke-width:3}
+      .badge{fill:#fff;stroke:#8A5A2B;stroke-width:2}
+      .txt{font-family:"Microsoft YaHei",sans-serif;font-size:26px;fill:#8A5A2B;text-anchor:middle}
+      .mark{fill:none;stroke:#C62828;stroke-width:3;stroke-linecap:round}
+    </style>
+  </defs>
+  <path class="body" d="M18 118 q6 -30 42 -30 q36 0 42 30 z"/>
+  <rect class="badge" x="46" y="94" width="28" height="24" rx="4"/>
+  <text class="txt" x="60" y="112">文</text>
+  <circle class="face" cx="60" cy="52" r="34"/>
+  <circle class="glass" cx="47" cy="48" r="11"/>
+  <circle class="glass" cx="73" cy="48" r="11"/>
+  <path class="line" style="stroke-width:2.5" d="M58 48 h4"/>
+  <path class="line" style="stroke-width:2.5" d="M36 46 l-8 -3"/>
+  <path class="line" style="stroke-width:2.5" d="M84 46 l8 -3"/>
+  <path class="body" d="M28 30 q32 -18 64 0 l0 -6 q-32 -14 -64 0 z"/>
+  <path class="line" d="M28 30 q32 -12 64 0"/>
+
+  <!-- 纠错：眉头轻皱、瞳孔平视、嘴抿平、一只手举起做「停一下」的手势 -->
+  <path class="line" style="stroke-width:2.5" d="M39 39 q7 4 13 -1"/>
+  <path class="line" style="stroke-width:2.5" d="M68 38 q7 5 13 0"/>
+  <circle class="pupil" cx="47" cy="49" r="4"/>
+  <circle class="pupil" cx="73" cy="49" r="4"/>
+  <path class="line" d="M50 68 q10 -3 20 0"/>
+  <!-- 举起的手：手掌摊平，像「这里停一下」 -->
+  <path class="body" d="M99 74 q-2 -20 8 -26 q7 -4 9 3 q2 6 -2 11 q-4 5 -4 12 z"/>
+  <path class="line" d="M99 74 q-2 -20 8 -26"/>
+  <!-- 旁边一个小小的提醒记号（感叹号）-->
+  <path class="mark" d="M100 30 l0 12"/>
+  <circle cx="100" cy="47" r="2.2" fill="#C62828"/>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="华文小助手 · 鼓励">
+  <!-- 素材来源：本人自绘（纯手写 SVG）；鼓励表情 = 鼓励标签 -->
+  <defs>
+    <style>
+      .face{fill:#FFE8C8;stroke:#8A5A2B;stroke-width:3}
+      .line{fill:none;stroke:#8A5A2B;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .glass{fill:#fff;fill-opacity:.55;stroke:#8A5A2B;stroke-width:2.5}
+      .body{fill:#F2C879;stroke:#8A5A2B;stroke-width:3}
+      .badge{fill:#fff;stroke:#8A5A2B;stroke-width:2}
+      .txt{font-family:"Microsoft YaHei",sans-serif;font-size:26px;fill:#8A5A2B;text-anchor:middle}
+      .cheek{fill:#F4A0A0;opacity:.45}
+    </style>
+  </defs>
+  <path class="body" d="M18 118 q6 -30 42 -30 q36 0 42 30 z"/>
+  <rect class="badge" x="46" y="94" width="28" height="24" rx="4"/>
+  <text class="txt" x="60" y="112">文</text>
+  <circle class="face" cx="60" cy="52" r="34"/>
+  <circle class="glass" cx="47" cy="48" r="11"/>
+  <circle class="glass" cx="73" cy="48" r="11"/>
+  <path class="line" style="stroke-width:2.5" d="M58 48 h4"/>
+  <path class="line" style="stroke-width:2.5" d="M36 46 l-8 -3"/>
+  <path class="line" style="stroke-width:2.5" d="M84 46 l8 -3"/>
+  <path class="body" d="M28 30 q32 -18 64 0 l0 -6 q-32 -14 -64 0 z"/>
+  <path class="line" d="M28 30 q32 -12 64 0"/>
+
+  <!-- 鼓励：眼睛弯成月牙、嘴角上扬、举起一只手、脸颊泛红 -->
+  <path class="line" d="M41 50 q6 -8 12 0"/>
+  <path class="line" d="M67 50 q6 -8 12 0"/>
+  <circle class="cheek" cx="36" cy="60" r="5"/>
+  <circle class="cheek" cx="84" cy="60" r="5"/>
+  <path class="line" d="M48 66 q12 12 24 0"/>
+  <!-- 举起的手 -->
+  <path class="body" d="M100 96 q-4 -22 6 -30 q6 -5 9 1 q3 5 -1 12 q-3 6 -3 17 z"/>
+  <path class="line" d="M100 96 q-4 -22 6 -30"/>
+</svg>

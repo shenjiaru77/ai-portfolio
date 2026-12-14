@@ -11,22 +11,31 @@ const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) { console.error('找不到 script 段'); process.exit(1); }
 
 // ---- 最小 DOM 替身（DOM 状态放在 DOM 对象上，测试代码能直接写值）----
-const DOM = { tip: '', box: '', score: '', ans: '' };
+const DOM = { tip: '', box: '', score: '', ans: '', bubble: '', mascotSrc: '', mascotAlt: '',
+              mascotDisplay: '', cards: [] };
 const document = {
   getElementById(id) {
     return {
-      style: {},
+      style: { set display(v) { DOM[id + '_display'] = v; }, get display() { return DOM[id + '_display']; } },
       set innerText(v) { DOM[id] = v; },
       get innerText() { return DOM[id]; },
+      set innerHTML(v) { DOM[id + 'HTML'] = v; },
+      get innerHTML() { return DOM[id + 'HTML'] || ''; },
       set value(v) { DOM.ans = v; },
       get value() { return DOM.ans; },
+      set src(v) { DOM[id + 'Src'] = v; },
+      get src() { return DOM[id + 'Src']; },
+      set alt(v) { DOM[id + 'Alt'] = v; },
+      get alt() { return DOM[id + 'Alt']; },
+      appendChild(node) { DOM.cards.push(node); },
     };
-  }
+  },
+  createElement(tag) { return { className: '', innerHTML: '', tag }; }
 };
 
-const sandbox = { document, window: {}, console, DOM };
+const sandbox = { document, window: {}, console, DOM, setTimeout: (f, ms) => {} };
 vm.createContext(sandbox);
-let js = m[1] + '\n;globalThis.__api = { check, LIB, findEntry, get last(){return last}, get score(){return score}, get used(){return used}, get theme(){return theme} };';
+let js = m[1] + '\n;globalThis.__api = { check, LIB, findEntry, EMOTION, setEmotion, degrade, get last(){return last}, get score(){return score}, get used(){return used}, get theme(){return theme} };';
 vm.runInContext(js, sandbox);
 const api = sandbox.__api;
 
@@ -106,6 +115,57 @@ if (good) {
   t('正确接龙后得分 = 10', r.score.includes('10'), r.score);
 } else {
   t('正确接龙 → 存在可接成语', false, '尾字「' + api.last + '」没有可接成语');
+}
+
+// --- v2 增强线：情绪标签 → 表情映射 ---
+if (api.EMOTION) {
+  console.log('  -- 情绪标签 → 表情映射 --');
+  const byHead2 = {};
+  for (const e of api.LIB) (byHead2[e.w[0]] = byHead2[e.w[0]] || []).push(e);
+
+  // 答对 → 鼓励（注意用「当前」尾字，前面几轮测试已把游戏推进过了）
+  const liveTail = api.last[api.last.length - 1];
+  const okWord = (byHead2[liveTail] || []).find(e => !api.used.includes(e.w));
+  if (okWord) {
+    submit(okWord.w);
+    t('答对 → 气泡标签为「鼓励」', DOM.bubbleHTML.includes('鼓励'), DOM.bubbleHTML.slice(0, 40));
+    t('答对 → 表情切到 happy.svg', DOM.mascotSrc.includes('happy.svg'), DOM.mascotSrc);
+    t('答对 → 生成成语卡片', DOM.cards.length >= 1, DOM.cards.length);
+  } else {
+    t('答对 → 存在可接成语', false, '尾字「' + liveTail + '」没有可接成语');
+  }
+
+  // 首字不对 → 纠错
+  const bad2 = api.LIB.find(e => !api.used.includes(e.w) && e.w[0] !== api.last[api.last.length - 1]);
+  if (bad2) {
+    submit(bad2.w);
+    t('首字不对 → 气泡标签为「纠错」', DOM.bubbleHTML.includes('纠错'), DOM.bubbleHTML.slice(0, 40));
+    t('首字不对 → 表情切到 warn.svg', DOM.mascotSrc.includes('warn.svg'), DOM.mascotSrc);
+  }
+
+  // 长度不对 → 讲解
+  submit('山穷');
+  t('长度不对 → 气泡标签为「讲解」', DOM.bubbleHTML.includes('讲解'), DOM.bubbleHTML.slice(0, 40));
+  t('长度不对 → 表情切到 think.svg', DOM.mascotSrc.includes('think.svg'), DOM.mascotSrc);
+
+  // 不在库 → 讲解
+  submit('张三李四');
+  t('不在词库 → 气泡标签为「讲解」', DOM.bubbleHTML.includes('讲解'), DOM.bubbleHTML.slice(0, 40));
+
+  // 映射表齐全性
+  t('映射表含 鼓励/讲解/纠错 三类',
+    ['鼓励', '讲解', '纠错'].every(k => api.EMOTION[k] && api.EMOTION[k].img && api.EMOTION[k].say),
+    Object.keys(api.EMOTION));
+  t('映射表三类各指向不同图片',
+    new Set(['鼓励', '讲解', '纠错'].map(k => api.EMOTION[k].img)).size === 3, '');
+
+  // 降级路径：模拟图片加载失败
+  const srcBefore = DOM.mascotSrc;
+  api.degrade();
+  t('降级后隐藏形象图', DOM.mascot_display === 'none', DOM.mascot_display);
+  api.setEmotion('鼓励', '降级后仍应有文字');
+  t('降级后气泡仍可用（不抛错）', DOM.bubbleHTML.includes('鼓励'), DOM.bubbleHTML.slice(0, 40));
+  t('降级后不再切换图片 src', DOM.mascotSrc === srcBefore, DOM.mascotSrc + ' vs ' + srcBefore);
 }
 
 console.log('  ---- PASS=' + pass + ' FAIL=' + fail + ' ----');

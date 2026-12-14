@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="华文小助手形象">
+  <!--
+    素材来源：本人自绘（纯手写 SVG，无外部素材、无他人作品）
+    画法：一只圆脸助手，戴圆框眼镜，胸口一块「文」字牌
+    三种情绪各一张：
+      happy.svg  鼓励 —— 眼睛弯成月牙、嘴角上扬、举起一只手
+      think.svg  讲解 —— 一手托下巴、眉梢微抬、嘴微开
+      warn.svg   纠错 —— 眉头轻皱、一只手举起（不带怒色）、嘴抿平
+    署名：沈家如（AI 辅助定位与参数调整，图形由我逐条手写）
+  -->
+  <defs>
+    <style>
+      .face{fill:#FFE8C8;stroke:#8A5A2B;stroke-width:3}
+      .line{fill:none;stroke:#8A5A2B;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .glass{fill:#fff;fill-opacity:.55;stroke:#8A5A2B;stroke-width:2.5}
+      .pupil{fill:#3B2A1A}
+      .body{fill:#F2C879;stroke:#8A5A2B;stroke-width:3}
+      .badge{fill:#fff;stroke:#8A5A2B;stroke-width:2}
+      .txt{font-family:"Microsoft YaHei",sans-serif;font-size:26px;fill:#8A5A2B;text-anchor:middle}
+    </style>
+  </defs>
+
+  <!-- 身体 -->
+  <path class="body" d="M18 118 q6 -30 42 -30 q36 0 42 30 z"/>
+  <!-- 胸口「文」字牌 -->
+  <rect class="badge" x="46" y="94" width="28" height="24" rx="4"/>
+  <text class="txt" x="60" y="112">文</text>
+
+  <!-- 头 -->
+  <circle class="face" cx="60" cy="52" r="34"/>
+  <!-- 眼镜 -->
+  <circle class="glass" cx="47" cy="48" r="11"/>
+  <circle class="glass" cx="73" cy="48" r="11"/>
+  <path class="line" style="stroke-width:2.5" d="M58 48 h4"/>
+  <path class="line" style="stroke-width:2.5" d="M36 46 l-8 -3"/>
+  <path class="line" style="stroke-width:2.5" d="M84 46 l8 -3"/>
+
+  <!-- 帽子（学者的方巾）-->
+  <path class="body" d="M28 30 q32 -18 64 0 l0 -6 q-32 -14 -64 0 z"/>
+  <path class="line" d="M28 30 q32 -12 64 0"/>
+
+  <!-- 表情：默认（中性），由三个文件各自覆盖此段 -->
+  <g id="face-default">
+    <circle class="pupil" cx="47" cy="48" r="4"/>
+    <circle class="pupil" cx="73" cy="48" r="4"/>
+    <path class="line" d="M50 68 q10 4 20 0"/>
+  </g>
+</svg>

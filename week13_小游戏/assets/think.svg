@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="华文小助手 · 讲解">
+  <!-- 素材来源：本人自绘（纯手写 SVG）；讲解表情 = 讲解标签 -->
+  <defs>
+    <style>
+      .face{fill:#FFE8C8;stroke:#8A5A2B;stroke-width:3}
+      .line{fill:none;stroke:#8A5A2B;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .glass{fill:#fff;fill-opacity:.55;stroke:#8A5A2B;stroke-width:2.5}
+      .pupil{fill:#3B2A1A}
+      .body{fill:#F2C879;stroke:#8A5A2B;stroke-width:3}
+      .badge{fill:#fff;stroke:#8A5A2B;stroke-width:2}
+      .txt{font-family:"Microsoft YaHei",sans-serif;font-size:26px;fill:#8A5A2B;text-anchor:middle}
+    </style>
+  </defs>
+  <path class="body" d="M18 118 q6 -30 42 -30 q36 0 42 30 z"/>
+  <rect class="badge" x="46" y="94" width="28" height="24" rx="4"/>
+  <text class="txt" x="60" y="112">文</text>
+  <circle class="face" cx="60" cy="52" r="34"/>
+  <circle class="glass" cx="47" cy="48" r="11"/>
+  <circle class="glass" cx="73" cy="48" r="11"/>
+  <path class="line" style="stroke-width:2.5" d="M58 48 h4"/>
+  <path class="line" style="stroke-width:2.5" d="M36 46 l-8 -3"/>
+  <path class="line" style="stroke-width:2.5" d="M84 46 l8 -3"/>
+  <path class="body" d="M28 30 q32 -18 64 0 l0 -6 q-32 -14 -64 0 z"/>
+  <path class="line" d="M28 30 q32 -12 64 0"/>
+
+  <!-- 讲解：眉梢微抬（单侧）、瞳孔看向上方、嘴微开、一手托下巴 -->
+  <path class="line" style="stroke-width:2.5" d="M39 36 q7 -4 13 0"/>
+  <path class="line" style="stroke-width:2.5" d="M68 37 q7 -6 13 -1"/>
+  <circle class="pupil" cx="47" cy="45" r="4"/>
+  <circle class="pupil" cx="73" cy="45" r="4"/>
+  <ellipse cx="60" cy="68" rx="5" ry="6" fill="#8A5A2B"/>
+  <!-- 托下巴的手 -->
+  <path class="body" d="M92 82 q-6 -12 2 -18 q7 -5 11 2 q4 8 -3 16 z"/>
+  <path class="line" d="M92 82 q-6 -12 2 -18"/>
+</svg>
