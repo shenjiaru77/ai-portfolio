@@ -1,0 +1,3 @@
+﻿词库条目：99 条
+与手写拼音不一致：0 条
+已写出 C:\Users\shenj\Desktop\AI Workspace\ai-portfolio\week13_小游戏\oss_pypinyin\idiom_pinyin.tsv

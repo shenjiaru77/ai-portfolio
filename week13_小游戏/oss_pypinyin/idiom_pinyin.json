@@ -1,0 +1,497 @@
+[
+ {
+  "w": "愚公移山",
+  "hand": "yú gōng yí shān",
+  "auto": "yú gōng yí shān"
+ },
+ {
+  "w": "山高水长",
+  "hand": "shān gāo shuǐ cháng",
+  "auto": "shān gāo shuǐ cháng"
+ },
+ {
+  "w": "山穷水尽",
+  "hand": "shān qióng shuǐ jìn",
+  "auto": "shān qióng shuǐ jìn"
+ },
+ {
+  "w": "山明水秀",
+  "hand": "shān míng shuǐ xiù",
+  "auto": "shān míng shuǐ xiù"
+ },
+ {
+  "w": "长驱直入",
+  "hand": "cháng qū zhí rù",
+  "auto": "cháng qū zhí rù"
+ },
+ {
+  "w": "入木三分",
+  "hand": "rù mù sān fēn",
+  "auto": "rù mù sān fēn"
+ },
+ {
+  "w": "分秒必争",
+  "hand": "fēn miǎo bì zhēng",
+  "auto": "fēn miǎo bì zhēng"
+ },
+ {
+  "w": "争先恐后",
+  "hand": "zhēng xiān kǒng hòu",
+  "auto": "zhēng xiān kǒng hòu"
+ },
+ {
+  "w": "后生可畏",
+  "hand": "hòu shēng kě wèi",
+  "auto": "hòu shēng kě wèi"
+ },
+ {
+  "w": "畏首畏尾",
+  "hand": "wèi shǒu wèi wěi",
+  "auto": "wèi shǒu wèi wěi"
+ },
+ {
+  "w": "尾大不掉",
+  "hand": "wěi dà bù diào",
+  "auto": "wěi dà bù diào"
+ },
+ {
+  "w": "掉以轻心",
+  "hand": "diào yǐ qīng xīn",
+  "auto": "diào yǐ qīng xīn"
+ },
+ {
+  "w": "心安理得",
+  "hand": "xīn ān lǐ dé",
+  "auto": "xīn ān lǐ dé"
+ },
+ {
+  "w": "得心应手",
+  "hand": "dé xīn yìng shǒu",
+  "auto": "dé xīn yìng shǒu"
+ },
+ {
+  "w": "手不释卷",
+  "hand": "shǒu bù shì juàn",
+  "auto": "shǒu bù shì juàn"
+ },
+ {
+  "w": "卷土重来",
+  "hand": "juǎn tǔ chóng lái",
+  "auto": "juǎn tǔ chóng lái"
+ },
+ {
+  "w": "来日方长",
+  "hand": "lái rì fāng cháng",
+  "auto": "lái rì fāng cháng"
+ },
+ {
+  "w": "尽善尽美",
+  "hand": "jìn shàn jìn měi",
+  "auto": "jìn shàn jìn měi"
+ },
+ {
+  "w": "美不胜收",
+  "hand": "měi bù shèng shōu",
+  "auto": "měi bù shèng shōu"
+ },
+ {
+  "w": "收放自如",
+  "hand": "shōu fàng zì rú",
+  "auto": "shōu fàng zì rú"
+ },
+ {
+  "w": "如鱼得水",
+  "hand": "rú yú dé shuǐ",
+  "auto": "rú yú dé shuǐ"
+ },
+ {
+  "w": "水滴石穿",
+  "hand": "shuǐ dī shí chuān",
+  "auto": "shuǐ dī shí chuān"
+ },
+ {
+  "w": "穿针引线",
+  "hand": "chuān zhēn yǐn xiàn",
+  "auto": "chuān zhēn yǐn xiàn"
+ },
+ {
+  "w": "线断风筝",
+  "hand": "xiàn duàn fēng zheng",
+  "auto": "xiàn duàn fēng zheng"
+ },
+ {
+  "w": "秀外慧中",
+  "hand": "xiù wài huì zhōng",
+  "auto": "xiù wài huì zhōng"
+ },
+ {
+  "w": "中流砥柱",
+  "hand": "zhōng liú dǐ zhù",
+  "auto": "zhōng liú dǐ zhù"
+ },
+ {
+  "w": "锲而不舍",
+  "hand": "qiè ér bù shě",
+  "auto": "qiè ér bù shě"
+ },
+ {
+  "w": "舍己为人",
+  "hand": "shě jǐ wèi rén",
+  "auto": "shě jǐ wèi rén"
+ },
+ {
+  "w": "人山人海",
+  "hand": "rén shān rén hǎi",
+  "auto": "rén shān rén hǎi"
+ },
+ {
+  "w": "海纳百川",
+  "hand": "hǎi nà bǎi chuān",
+  "auto": "hǎi nà bǎi chuān"
+ },
+ {
+  "w": "川流不息",
+  "hand": "chuān liú bù xī",
+  "auto": "chuān liú bù xī"
+ },
+ {
+  "w": "息息相关",
+  "hand": "xī xī xiāng guān",
+  "auto": "xī xī xiāng guān"
+ },
+ {
+  "w": "息事宁人",
+  "hand": "xī shì níng rén",
+  "auto": "xī shì níng rén"
+ },
+ {
+  "w": "人才辈出",
+  "hand": "rén cái bèi chū",
+  "auto": "rén cái bèi chū"
+ },
+ {
+  "w": "出类拔萃",
+  "hand": "chū lèi bá cuì",
+  "auto": "chū lèi bá cuì"
+ },
+ {
+  "w": "萃取精华",
+  "hand": "cuì qǔ jīng huá",
+  "auto": "cuì qǔ jīng huá"
+ },
+ {
+  "w": "华而不实",
+  "hand": "huá ér bù shí",
+  "auto": "huá ér bù shí"
+ },
+ {
+  "w": "实心实意",
+  "hand": "shí xīn shí yì",
+  "auto": "shí xīn shí yì"
+ },
+ {
+  "w": "意气风发",
+  "hand": "yì qì fēng fā",
+  "auto": "yì qì fēng fā"
+ },
+ {
+  "w": "发愤图强",
+  "hand": "fā fèn tú qiáng",
+  "auto": "fā fèn tú qiáng"
+ },
+ {
+  "w": "强词夺理",
+  "hand": "qiǎng cí duó lǐ",
+  "auto": "qiǎng cí duó lǐ"
+ },
+ {
+  "w": "理直气壮",
+  "hand": "lǐ zhí qì zhuàng",
+  "auto": "lǐ zhí qì zhuàng"
+ },
+ {
+  "w": "壮志凌云",
+  "hand": "zhuàng zhì líng yún",
+  "auto": "zhuàng zhì líng yún"
+ },
+ {
+  "w": "云消雾散",
+  "hand": "yún xiāo wù sàn",
+  "auto": "yún xiāo wù sàn"
+ },
+ {
+  "w": "散兵游勇",
+  "hand": "sǎn bīng yóu yǒng",
+  "auto": "sǎn bīng yóu yǒng"
+ },
+ {
+  "w": "勇往直前",
+  "hand": "yǒng wǎng zhí qián",
+  "auto": "yǒng wǎng zhí qián"
+ },
+ {
+  "w": "前功尽弃",
+  "hand": "qián gōng jìn qì",
+  "auto": "qián gōng jìn qì"
+ },
+ {
+  "w": "弃暗投明",
+  "hand": "qì àn tóu míng",
+  "auto": "qì àn tóu míng"
+ },
+ {
+  "w": "明察秋毫",
+  "hand": "míng chá qiū háo",
+  "auto": "míng chá qiū háo"
+ },
+ {
+  "w": "毫不犹豫",
+  "hand": "háo bù yóu yù",
+  "auto": "háo bù yóu yù"
+ },
+ {
+  "w": "鱼贯而入",
+  "hand": "yú guàn ér rù",
+  "auto": "yú guàn ér rù"
+ },
+ {
+  "w": "持之以恒",
+  "hand": "chí zhī yǐ héng",
+  "auto": "chí zhī yǐ héng"
+ },
+ {
+  "w": "聚沙成塔",
+  "hand": "jù shā chéng tǎ",
+  "auto": "jù shā chéng tǎ"
+ },
+ {
+  "w": "熟能生巧",
+  "hand": "shú néng shēng qiǎo",
+  "auto": "shú néng shēng qiǎo"
+ },
+ {
+  "w": "温故知新",
+  "hand": "wēn gù zhī xīn",
+  "auto": "wēn gù zhī xīn"
+ },
+ {
+  "w": "废寝忘食",
+  "hand": "fèi qǐn wàng shí",
+  "auto": "fèi qǐn wàng shí"
+ },
+ {
+  "w": "孜孜不倦",
+  "hand": "zī zī bù juàn",
+  "auto": "zī zī bù juàn"
+ },
+ {
+  "w": "博采众长",
+  "hand": "bó cǎi zhòng cháng",
+  "auto": "bó cǎi zhòng cháng"
+ },
+ {
+  "w": "众志成城",
+  "hand": "zhòng zhì chéng chéng",
+  "auto": "zhòng zhì chéng chéng"
+ },
+ {
+  "w": "齐心协力",
+  "hand": "qí xīn xié lì",
+  "auto": "qí xīn xié lì"
+ },
+ {
+  "w": "同心协力",
+  "hand": "tóng xīn xié lì",
+  "auto": "tóng xīn xié lì"
+ },
+ {
+  "w": "风雨同舟",
+  "hand": "fēng yǔ tóng zhōu",
+  "auto": "fēng yǔ tóng zhōu"
+ },
+ {
+  "w": "相濡以沫",
+  "hand": "xiāng rú yǐ mò",
+  "auto": "xiāng rú yǐ mò"
+ },
+ {
+  "w": "独木难支",
+  "hand": "dú mù nán zhī",
+  "auto": "dú mù nán zhī"
+ },
+ {
+  "w": "相辅相成",
+  "hand": "xiāng fǔ xiāng chéng",
+  "auto": "xiāng fǔ xiāng chéng"
+ },
+ {
+  "w": "同舟共济",
+  "hand": "tóng zhōu gòng jì",
+  "auto": "tóng zhōu gòng jì"
+ },
+ {
+  "w": "守望相助",
+  "hand": "shǒu wàng xiāng zhù",
+  "auto": "shǒu wàng xiāng zhù"
+ },
+ {
+  "w": "光阴似箭",
+  "hand": "guāng yīn sì jiàn",
+  "auto": "guāng yīn sì jiàn"
+ },
+ {
+  "w": "时不我待",
+  "hand": "shí bù wǒ dài",
+  "auto": "shí bù wǒ dài"
+ },
+ {
+  "w": "争分夺秒",
+  "hand": "zhēng fēn duó miǎo",
+  "auto": "zhēng fēn duó miǎo"
+ },
+ {
+  "w": "朝闻夕死",
+  "hand": "zhāo wén xī sǐ",
+  "auto": "zhāo wén xī sǐ"
+ },
+ {
+  "w": "只争朝夕",
+  "hand": "zhǐ zhēng zhāo xī",
+  "auto": "zhǐ zhēng zhāo xī"
+ },
+ {
+  "w": "日积月累",
+  "hand": "rì jī yuè lěi",
+  "auto": "rì jī yuè lěi"
+ },
+ {
+  "w": "年深日久",
+  "hand": "nián shēn rì jiǔ",
+  "auto": "nián shēn rì jiǔ"
+ },
+ {
+  "w": "滴水穿石",
+  "hand": "dī shuǐ chuān shí",
+  "auto": "dī shuǐ chuān shí"
+ },
+ {
+  "w": "有始有终",
+  "hand": "yǒu shǐ yǒu zhōng",
+  "auto": "yǒu shǐ yǒu zhōng"
+ },
+ {
+  "w": "善始善终",
+  "hand": "shàn shǐ shàn zhōng",
+  "auto": "shàn shǐ shàn zhōng"
+ },
+ {
+  "w": "半途而废",
+  "hand": "bàn tú ér fèi",
+  "auto": "bàn tú ér fèi"
+ },
+ {
+  "w": "浅尝辄止",
+  "hand": "qiǎn cháng zhé zhǐ",
+  "auto": "qiǎn cháng zhé zhǐ"
+ },
+ {
+  "w": "囫囵吞枣",
+  "hand": "hú lún tūn zǎo",
+  "auto": "hú lún tūn zǎo"
+ },
+ {
+  "w": "不求甚解",
+  "hand": "bù qiú shèn jiě",
+  "auto": "bù qiú shèn jiě"
+ },
+ {
+  "w": "一知半解",
+  "hand": "yī zhī bàn jiě",
+  "auto": "yī zhī bàn jiě"
+ },
+ {
+  "w": "融会贯通",
+  "hand": "róng huì guàn tōng",
+  "auto": "róng huì guàn tōng"
+ },
+ {
+  "w": "举一反三",
+  "hand": "jǔ yī fǎn sān",
+  "auto": "jǔ yī fǎn sān"
+ },
+ {
+  "w": "循序渐进",
+  "hand": "xún xù jiàn jìn",
+  "auto": "xún xù jiàn jìn"
+ },
+ {
+  "w": "步步为营",
+  "hand": "bù bù wéi yíng",
+  "auto": "bù bù wéi yíng"
+ },
+ {
+  "w": "稳扎稳打",
+  "hand": "wěn zhā wěn dǎ",
+  "auto": "wěn zhā wěn dǎ"
+ },
+ {
+  "w": "一鼓作气",
+  "hand": "yī gǔ zuò qì",
+  "auto": "yī gǔ zuò qì"
+ },
+ {
+  "w": "马到成功",
+  "hand": "mǎ dào chéng gōng",
+  "auto": "mǎ dào chéng gōng"
+ },
+ {
+  "w": "功亏一篑",
+  "hand": "gōng kuī yī kuì",
+  "auto": "gōng kuī yī kuì"
+ },
+ {
+  "w": "坚持不懈",
+  "hand": "jiān chí bù xiè",
+  "auto": "jiān chí bù xiè"
+ },
+ {
+  "w": "齐头并进",
+  "hand": "qí tóu bìng jìn",
+  "auto": "qí tóu bìng jìn"
+ },
+ {
+  "w": "并驾齐驱",
+  "hand": "bìng jià qí qū",
+  "auto": "bìng jià qí qū"
+ },
+ {
+  "w": "各显神通",
+  "hand": "gè xiǎn shén tōng",
+  "auto": "gè xiǎn shén tōng"
+ },
+ {
+  "w": "群策群力",
+  "hand": "qún cè qún lì",
+  "auto": "qún cè qún lì"
+ },
+ {
+  "w": "同心同德",
+  "hand": "tóng xīn tóng dé",
+  "auto": "tóng xīn tóng dé"
+ },
+ {
+  "w": "万众一心",
+  "hand": "wàn zhòng yī xīn",
+  "auto": "wàn zhòng yī xīn"
+ },
+ {
+  "w": "精诚团结",
+  "hand": "jīng chéng tuán jié",
+  "auto": "jīng chéng tuán jié"
+ },
+ {
+  "w": "共渡难关",
+  "hand": "gòng dù nán guān",
+  "auto": "gòng dù nán guān"
+ }
+]
