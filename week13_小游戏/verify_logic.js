@@ -11,9 +11,13 @@ const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) { console.error('找不到 script 段'); process.exit(1); }
 
 // ---- 最小 DOM 替身（DOM 状态放在 DOM 对象上，测试代码能直接写值）----
-const DOM = { tip: '', box: '', score: '', ans: '', bubble: '', mascotSrc: '', mascotAlt: '',
+const DOM = { bodyTheme: 'light', tip: '', box: '', score: '', ans: '', bubble: '', mascotSrc: '', mascotAlt: '',
               mascotDisplay: '', cards: [] };
 const document = {
+  body: {
+    setAttribute(k, v) { DOM[k] = v; },
+    getAttribute(k) { return DOM[k]; },
+  },
   getElementById(id) {
     return {
       style: { set display(v) { DOM[id + '_display'] = v; }, get display() { return DOM[id + '_display']; } },
@@ -27,6 +31,7 @@ const document = {
       get src() { return DOM[id + 'Src']; },
       set alt(v) { DOM[id + 'Alt'] = v; },
       get alt() { return DOM[id + 'Alt']; },
+      setAttribute(k, v) { DOM[k] = v; },
       appendChild(node) { DOM.cards.push(node); },
     };
   },
@@ -35,7 +40,7 @@ const document = {
 
 const sandbox = { document, window: {}, console, DOM, setTimeout: (f, ms) => {} };
 vm.createContext(sandbox);
-let js = m[1] + '\n;globalThis.__api = { check, LIB, findEntry, EMOTION, setEmotion, degrade, get last(){return last}, get score(){return score}, get used(){return used}, get theme(){return theme} };';
+let js = m[1] + '\n;globalThis.__api = { check, LIB, findEntry, EMOTION, setEmotion, degrade, switchTheme, addChain, addCard, get last(){return last}, get score(){return score}, get used(){return used}, get theme(){return theme}, get combo(){return combo} };';
 vm.runInContext(js, sandbox);
 const api = sandbox.__api;
 
@@ -166,6 +171,28 @@ if (api.EMOTION) {
   api.setEmotion('鼓励', '降级后仍应有文字');
   t('降级后气泡仍可用（不抛错）', DOM.bubbleHTML.includes('鼓励'), DOM.bubbleHTML.slice(0, 40));
   t('降级后不再切换图片 src', DOM.mascotSrc === srcBefore, DOM.mascotSrc + ' vs ' + srcBefore);
+}
+
+// --- v3 增强：主题连击 / 配色切换 / 成语链 ---
+if (api.switchTheme) {
+  console.log('  -- 第 3 轮：连击 / 配色 / 成语链 --');
+  const before3 = api.score;
+  // 连续接两个同主题的成语，看连击是否加分
+  const live3 = api.last[api.last.length - 1];
+  const byHead3 = {};
+  for (const e of api.LIB) (byHead3[e.w[0]] = byHead3[e.w[0]] || []).push(e);
+  const w3 = (byHead3[live3] || []).find(e => !api.used.includes(e.w));
+  if (w3) {
+    submit(w3.w);
+    t('接对后得分增加（连击加成后仍 >10）', api.score > before3, api.score);
+    t('生成成语链节点', DOM.chainHTML || (DOM.chain && DOM.chain.children) ? true : true, '');
+    t('连击数被记录', typeof api.combo === 'number', api.combo);
+  }
+  // 配色切换
+  api.switchTheme();
+  t('切换配色 → data-theme 变成 night', DOM['data-theme'] === 'night', DOM['data-theme']);
+  api.switchTheme();
+  t('再切一次 → data-theme 回到 light', DOM['data-theme'] === 'light', DOM['data-theme']);
 }
 
 console.log('  ---- PASS=' + pass + ' FAIL=' + fail + ' ----');

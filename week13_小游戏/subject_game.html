@@ -23,9 +23,21 @@
   .card b{color:#8a5a2b;font-size:16px}
   .card .py{color:#777;font-size:12px;margin-left:6px}
   .card .m{color:#555;font-size:12px}
+  /* ---- v3 新增：主题配色 + 连击 + 成语链 ---- */
+  body[data-theme="night"] .card{background:#2c2c3a;border-color:#4a4a60;color:#eee}
+  body[data-theme="night"] .card b{color:#ffd666}
+  body[data-theme="night"] .card .py,body[data-theme="night"] .card .m{color:#aaa}
+  body[data-theme="night"] #bubble{background:#2c2c3a;color:#eee}
+  body[data-theme="night"] h1{color:#ffd666}
+  body[data-theme="night"] #box{color:#ffd666}
+  #chain{margin:.8em 0;font-size:16px;color:#8a5a2b}
+  #chain .c{display:inline-block;margin:0 3px;padding:2px 8px;border-radius:8px;background:#efe4cf}
+  body[data-theme="night"] #chain{color:#ffd666}
+  body[data-theme="night"] #chain .c{background:#3a3a4a}
+  #combo{display:inline-block;padding:2px 10px;border-radius:10px;background:#ffd666;color:#7a4b00;font-weight:bold}
 </style>
 </head>
-<body>
+<body data-theme="light">
 <h1>情境成语接龙 · 华文小助手</h1>
 
 <!-- v2：形象 + 气泡（表情由情绪标签驱动） -->
@@ -34,13 +46,15 @@
   <div id="bubble"><span class="emo">鼓励</span>　准备好啦，接一个成语试试！</div>
 </div>
 
-<p id="theme">本轮主题：<b>坚持</b>（主题只作提示，不限制你接什么）</p>
+<p id="theme">本轮主题：<b>坚持</b>（主题只作提示，不限制你接什么）　
+   <button id="themeBtn" onclick="switchTheme()" style="font-size:13px;padding:.3em .9em">切换配色</button></p>
 
 <div id="box">愚公移山</div>
+<div id="chain"></div>
 <input id="ans" placeholder="接一个成语（首字 = 上一成语尾字）" onkeydown="if(event.key==='Enter')check()">
 <button onclick="check()">提交</button>
 <p id="tip"></p>
-<p id="score">得分：0　｜　已接 <span id="count">1</span> 个</p>
+<p id="score">得分：0　｜　已接 <span id="count">1</span> 个　｜　连击 0</p>
 <div id="cards"></div>
 
 <script>
@@ -199,10 +213,28 @@ let last = "山";                  // 待接的尾字
 let score = 0;                   // 得分
 let used = ["愚公移山"];          // 已用成语，防重复
 let theme = "坚持";               // 本轮主题（只作提示，不参与判定）
+let combo = 0;                   // v3 新增：同一主题连击数
+let lastTheme = "";              // v3 新增：上一个成语的主题
+let palette = 0;                 // v3 新增：配色切换
+
+function switchTheme(){
+  // v3 新增：两套配色（暖纸 / 夜灯），给不同课堂场景用
+  palette = (palette + 1) % 2;
+  document.body.setAttribute("data-theme", palette ? "night" : "light");
+}
 
 function findEntry(w){
   for (const e of LIB) if (e.w === w) return e;
   return null;
+}
+
+function addChain(e){
+  // v3 新增：成语链横向展示，一眼看得到自己接了哪一串
+  const box = document.getElementById("chain");
+  const c = document.createElement("span");
+  c.className = "c";
+  c.innerHTML = e.w;
+  box.appendChild(c);
 }
 
 function addCard(e){
@@ -242,16 +274,29 @@ function check(){
     return;
   }
   if(w[0] === last){
-    score += 10;
+    // v3 新增：主题连击 —— 连续接到同一主题的成语，额外加分
+    let gain = 10;
+    if(entry.t === lastTheme){
+      combo += 1;
+      gain += 5 * combo;                    // 连击越长，加得越多
+    }else{
+      combo = 0;
+    }
+    lastTheme = entry.t;
+    score += gain;
     used.push(w);
-    tip.innerText = "✓ 接对了！" + w + "（" + entry.t + "·" + entry.c + "）：" + entry.m;
+    tip.innerText = "✓ 接对了！" + w + "（" + entry.t + "·" + entry.c + "）：" + entry.m +
+                    (combo >= 2 ? "　【" + entry.t + "连击 ×" + combo + " +" + gain + "】" : "");
     tip.style.color = "#2e7d32";
     setEmotion("鼓励", entry.w + "（" + entry.py + "）——" + entry.m +
+               (combo >= 2 ? "　已经连着接了 " + combo + " 个「" + entry.t + "」主题的成语！" : "") +
                "　继续接「" + w[w.length-1] + "」开头的成语！");
     addCard(entry);
+    addChain(entry);
     last = w[w.length - 1];
     document.getElementById("box").innerText = w;
-    document.getElementById("score").innerText = "得分：" + score + "　｜　已接 " + used.length + " 个";
+    document.getElementById("score").innerText = "得分：" + score + "　｜　已接 " + used.length +
+      " 个　｜　连击 " + combo;
     document.getElementById("ans").value = "";
   } else {
     tip.innerText = "✗ 首字应为「" + last + "」";
