@@ -48,6 +48,14 @@ env/
 chroma_db/
 *.chroma
 
+# W14 本机模型权重（faster-whisper 等，体积大且可由 fetch_whisper.py 重新下载）
+# 讲义红线：不要往仓库塞大文件；模型不入库，脚本负责复现
+week14_多模态/models/
+models/
+*.bin
+*.safetensors
+*.pt
+
 # macOS
 .DS_Store
 
