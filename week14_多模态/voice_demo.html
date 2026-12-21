@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>语音三段链路 · 华文小助手</title>
+<style>
+  body{font-family:"Microsoft YaHei",sans-serif;background:#f7f3e9;color:#333;margin:0;padding:22px}
+  h1{color:#8a5a2b;font-size:22px;margin:0 0 4px}
+  .sub{color:#888;font-size:13px;margin-bottom:16px}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .card{background:#fff;border:1px solid #e2d5bd;border-radius:12px;padding:14px 16px;
+        box-shadow:0 1px 3px rgba(0,0,0,.05);flex:1;min-width:300px}
+  .card h2{font-size:15px;color:#8a5a2b;margin:0 0 10px;border-bottom:1px dashed #e2d5bd;padding-bottom:6px}
+  button{padding:.5em 1.1em;font-size:14px;border:none;border-radius:6px;cursor:pointer;margin:3px}
+  .pri{background:#8a5a2b;color:#fff}
+  .sec{background:#e8dcc4;color:#6b4a22}
+  .stop{background:#c62828;color:#fff}
+  .on{background:#2e7d32;color:#fff}
+  .off{background:#999;color:#fff}
+  #state{display:inline-block;padding:4px 12px;border-radius:14px;background:#eee;font-weight:bold;margin-left:8px}
+  #state.listening{background:#dcedc8;color:#33691e}
+  #state.thinking{background:#fff3cd;color:#856404}
+  #state.speaking{background:#d1ecf1;color:#0c5460}
+  #state.bargein{background:#f8d7da;color:#721c24}
+  #log{font-family:Consolas,monospace;font-size:12px;background:#1e1e1e;color:#d4d4d4;
+       padding:10px;border-radius:8px;height:260px;overflow:auto;white-space:pre-wrap}
+  .rowline{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+  #meter{width:120px;height:14px;background:#eee;border-radius:7px;overflow:hidden}
+  #meter i{display:block;height:100%;width:0;background:#ff9800}
+  #transcript{min-height:60px;background:#faf6ee;border:1px dashed #c9bfae;border-radius:8px;padding:10px;font-size:14px}
+  .k{color:#0c5460}
+  .warn{color:#b26a00;font-size:12px}
+</style>
+</head>
+<body>
+<h1>语音三段链路 · 华文小助手 <span id="state">idle</span></h1>
+<div class="sub">
+  讲义第六节：L0 能说（TTS 朗读 + 播放/停止）｜ L1 能听（麦克风 + VAD + ASR 上屏）｜ L2 能打断（说话即停）
+  &nbsp;|&nbsp; 延迟链：VAD 判停 → ASR → LLM → TTS 首包 → 播放
+</div>
+
+<div class="row">
+  <div class="card">
+    <h2>① L0 能说 · TTS 朗读</h2>
+    <div class="rowline">
+      <input id="ttsText" value="你好，欢迎来到华文小助手。今天我们练习一段朗读。" style="flex:1;padding:.5em">
+    </div>
+    <div class="rowline">
+      <button class="pri" onclick="speak()">生成并播放</button>
+      <button class="stop" id="stopBtn" onclick="stopSpeak()">停止</button>
+      <span class="warn" id="ttsInfo"></span>
+    </div>
+    <div class="rowline">
+      <audio id="player" controls></audio>
+    </div>
+
+    <h2 style="margin-top:18px">② L1 能听 · 录音 → ASR → 点评</h2>
+    <div class="rowline">
+      <button class="pri" id="recBtn" onclick="toggleRec()">开始录音</button>
+      <button class="sec" onclick="sendAudio()">转写并点评</button>
+      <span id="micState" class="warn">未录音</span>
+    </div>
+    <div class="rowline">
+      <div id="meter"><i></i></div>
+      <span class="warn">麦克风音量（VAD 用它判停 / 判打断）</span>
+    </div>
+    <div id="transcript">（转写结果会显示在这里）</div>
+    <div id="review" style="margin-top:10px;font-size:13px;white-space:pre-wrap"></div>
+  </div>
+
+  <div class="card">
+    <h2>③ L2 能打断 · barge-in</h2>
+    <p style="font-size:13px;margin:0 0 8px">
+      播放 TTS 时<b>对着麦克风说话</b>：音量超过阈值持续 150 ms 即判定为打断，
+      立即停止播放、丢弃待播音频、状态回退到 <code>listening</code>。
+    </p>
+    <div class="rowline">
+      <button class="sec" id="vadBtn" onclick="toggleVad()">开启打断监听</button>
+      <label class="warn">阈值 <input id="thresh" type="number" value="0.08" step="0.01" style="width:70px"></label>
+    </div>
+    <div class="rowline">
+      <button class="sec" onclick="simulateBargeIn()">模拟一次打断（无麦克风时用）</button>
+    </div>
+    <div class="rowline">
+      <span class="warn">实测：</span><span id="bargeInfo" class="k">—</span>
+    </div>
+
+    <h2 style="margin-top:18px">运行日志</h2>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   语音三段链路的前端
+   取消语义（讲义第六节 L2 的难点）：
+     「难点不在『停止播放』，而在『旧管线作废』：取消生成、丢弃待播音频、状态切回 listening。」
+   所以我这里维护三样东西：
+     1. abortController —— 取消正在进行的请求（生成）
+     2. audio 元素 + 待播队列 —— 丢弃待播音频
+     3. state —— 状态机，任何打断都必须把 state 切回 listening
+   ========================================================================== */
+let state = 'idle';
+let audioCtx = null, analyser = null, micStream = null, vadTimer = null, vadOn = false;
+let player = document.getElementById('player');
+let rec = null, chunks = [];
+let pendingAudio = [];      // 待播音频队列（打断时要清空）
+let currentAbort = null;    // 正在进行的请求（打断时要取消）
+
+function log(msg){
+  const t = new Date().toISOString().slice(11,23);
+  const el = document.getElementById('log');
+  el.textContent += `[${t}] ${msg}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+function setState(s){
+  state = s;
+  const el = document.getElementById('state');
+  el.textContent = s;
+  el.className = s;
+}
+log('页面就绪');
+
+/* ---------------- L0：TTS 朗读 ---------------- */
+async function speak(){
+  const text = document.getElementById('ttsText').value.trim();
+  if(!text) return;
+  setState('thinking');
+  const t0 = performance.now();
+  currentAbort = new AbortController();
+  try{
+    const r = await fetch('/api/tts', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text}),
+      signal: currentAbort.signal
+    });
+    const j = await r.json();
+    if(j.error) throw new Error(j.error);
+    const blob = new Blob([Uint8Array.from(atob(j.audio), c=>c.charCodeAt(0))], {type:'audio/mpeg'});
+    const url = URL.createObjectURL(blob);
+    player.src = url;
+    document.getElementById('ttsInfo').textContent =
+      `生成 ${j.tts_ms} ms ｜ ${(j.bytes/1024).toFixed(0)} KB ｜ ${j.source}`;
+    await player.play();
+    setState('speaking');
+    log(`TTS 首包 ${j.tts_ms} ms，端到端 ${Math.round(performance.now()-t0)} ms`);
+  }catch(e){
+    if(e.name === 'AbortError') log('TTS 请求已被取消（打断）');
+    else { setState('idle'); log('TTS 失败：' + e.message); }
+  }
+}
+
+function stopSpeak(){
+  player.pause();
+  pendingAudio = [];
+  if(currentAbort){ currentAbort.abort(); currentAbort = null; }
+  setState('idle');
+  log('手动停止播放');
+}
+
+/* ---------------- L1：录音 + ASR ---------------- */
+async function toggleRec(){
+  if(rec && rec.state === 'recording'){ rec.stop(); return; }
+  try{
+    micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    rec = new MediaRecorder(micStream);
+    chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      document.getElementById('micState').textContent =
+        `已录音 ${(chunks.reduce((a,b)=>a+b.size,0)/1024).toFixed(0)} KB（点击「转写并点评」）`;
+      document.getElementById('recBtn').textContent = '开始录音';
+      document.getElementById('recBtn').className = 'pri';
+      log('录音结束');
+    };
+    rec.start();
+    document.getElementById('micState').textContent = '录音中…';
+    document.getElementById('recBtn').textContent = '停止录音';
+    document.getElementById('recBtn').className = 'stop';
+    log('开始录音');
+    startMeter();
+  }catch(e){
+    document.getElementById('micState').textContent = '麦克风不可用：' + e.message;
+    log('麦克风失败：' + e.message);
+  }
+}
+
+async function sendAudio(){
+  if(!chunks.length){ alert('还没有录音'); return; }
+  setState('thinking');
+  const blob = new Blob(chunks, {type: chunks[0].type});
+  const buf = await blob.arrayBuffer();
+  let bin = '';
+  const bytes = new Uint8Array(buf);
+  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  const t0 = performance.now();
+  const r = await fetch('/api/asr', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({audio: btoa(bin), filename:'speech.webm', review:true})
+  });
+  const j = await r.json();
+  document.getElementById('transcript').textContent = j.text || '(空)';
+  document.getElementById('review').textContent = j.review || '';
+  setState('idle');
+  log(`ASR ${j.asr_ms} ms｜LLM ${j.llm_ms} ms｜端到端 ${Math.round(performance.now()-t0)} ms`);
+}
+
+/* ---------------- 音量表 + VAD ---------------- */
+async function startMeter(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const src = audioCtx.createMediaStreamSource(micStream || await navigator.mediaDevices.getUserMedia({audio:true}));
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 1024;
+  src.connect(analyser);
+  const buf = new Uint8Array(analyser.fftSize);
+  const tick = () => {
+    if(analyser){
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for(let i=0;i<buf.length;i++){ const v = (buf[i]-128)/128; sum += v*v; }
+      const rms = Math.sqrt(sum/buf.length);
+      document.querySelector('#meter i').style.width = Math.min(100, rms*400) + '%';
+      if(vadOn) checkVad(rms);
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function checkVad(rms){
+  const th = parseFloat(document.getElementById('thresh').value) || 0.08;
+  if(rms > th){
+    if(!vadTimer){
+      vadTimer = setTimeout(() => { vadTimer = null; triggerBargeIn('麦克风音量超阈值'); }, 150);
+    }
+  }else if(vadTimer){ clearTimeout(vadTimer); vadTimer = null; }
+}
+
+function toggleVad(){
+  vadOn = !vadOn;
+  const b = document.getElementById('vadBtn');
+  b.textContent = vadOn ? '关闭打断监听' : '开启打断监听';
+  b.className = vadOn ? 'on' : 'sec';
+  log(vadOn ? '打断监听已开启' : '打断监听已关闭');
+  if(vadOn && !audioCtx) startMeter();
+}
+
+/* ---------------- L2：打断的核心 ---------------- */
+function triggerBargeIn(reason){
+  if(state !== 'speaking'){ log('打断触发但当前不在播放态，忽略（state=' + state + '）'); return; }
+  const t0 = performance.now();
+  // ① 取消正在进行的请求（生成）
+  if(currentAbort){ currentAbort.abort(); currentAbort = null; }
+  // ② 丢弃待播音频
+  pendingAudio = [];
+  player.pause();
+  player.removeAttribute('src');
+  // ③ 状态切回 listening
+  setState('bargein');
+  setTimeout(()=>{ setState('listening'); }, 300);
+  const ms = Math.round(performance.now()-t0);
+  document.getElementById('bargeInfo').textContent =
+    `响应 ${ms} ms（基线要求 < 300 ms）｜原因：${reason}`;
+  log(`打断完成：${reason}，响应 ${ms} ms，状态已回退到 listening`);
+}
+
+function simulateBargeIn(){
+  // 没有麦克风时也能演示取消语义
+  if(state !== 'speaking'){
+    // 先播起来再打断，保证走的是真实路径
+    speak().then(()=>setTimeout(()=>triggerBargeIn('模拟（无麦克风）'), 600));
+  }else{
+    triggerBargeIn('模拟（无麦克风）');
+  }
+}
+
+player.onended = () => { if(state==='speaking'){ setState('idle'); log('播放结束'); } };
+</script>
+</body>
+</html>
