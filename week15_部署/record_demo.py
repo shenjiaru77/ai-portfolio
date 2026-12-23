@@ -42,24 +42,22 @@ FPS = 12
 # 旁白逐字稿：字幕按时间轴烧进画面。文字与录屏里的真实操作严格对应。
 # ---------------------------------------------------------------------------
 NARRATION = [
-    (0, 6, "华文小助手 v2.0 —— 面向国际中文教学的智能助手",
-     "本机运行，素材不出这台电脑"),
-    (6, 16, "【能力一】看图出题：给一张教学插图，自动出一道「看图写话」练习题和 3 条评分要点",
+    (0, 4, "华文小助手 v2.0 —— 面向国际中文教学的智能助手",
+     "本机运行，素材不出这台电脑；主线是「口语陪练」"),
+    (4, 20, "【演示】口语陪练：上传学生的朗读音频，一键分析",
+     "faster-whisper（MIT）本地转写 + pypinyin 逐字注音；本机约 20 秒"),
+    (20, 42, "看结果：语速、停顿次数，以及「停顿定位」——他在第几秒卡住了",
+     "这是别的工具给不了的：反馈能落到时间点上"),
+    (42, 56, "【能力二】看图出题：给一张教学插图，自动出一道「看图写话」题和 3 条评分要点",
      "给的是我自己画的插图，不是网上找的"),
-    (16, 30, "【能力二】口语练习三件套：录音 → 转写 → 语速与停顿报告 + 逐字注音",
-     "faster-whisper（MIT）本地转写，pypinyin 逐字注音"),
-    (30, 44, "【能力三】情绪驱动的形象：答对是鼓励，答错是纠错，规则提示是讲解",
+    (56, 70, "【能力三】备课智能体：检索我的学科资料后规划备课步骤",
+     "RAG + 多步规划；涉分的结论会标注「需教师复核」"),
+    (70, 84, "【能力四】情绪形象：答对是鼓励，答错是纠错，规则提示是讲解",
      "标签 → 表情的映射表和降级路径都写进了文档"),
-    (44, 58, "【能力四】语音三段链路：朗读 → 转写上屏 → 说话即停（barge-in）",
-     "打断实测响应 1 毫秒"),
-    (58, 72, "【能力五】备课智能体：检索我的学科资料后规划备课步骤，涉分结论标注「需教师复核」",
-     "W11 的提示注入实验也留了记录"),
-    (72, 86, "取舍：没有云端密钥，所以全部走本机 —— 慢，但素材不出校网；"
-             "图像 209 秒、ASR 20 秒是代价",
-     "云端填一把 key 就能切，调用形态完全一样"),
-    (86, 100, "这就是一学期的产出装进一个产品：RAG + 工具调用 + MCP + 多步规划 + 低代码 + "
-              "形象 + 多模态",
-     "全部本机可跑，README 可复现"),
+    (84, 92, "【能力五】开源改造：读懂别人的工程、改它的用法逻辑、查清许可证",
+     "faster-whisper × pypinyin 组合出一条新链路；已向上游提 issue"),
+    (92, 100, "取舍：没有云端密钥，所以全本机 —— 慢，但素材不出校网；一学期产出装进一个产品",
+     "图像 209 秒、ASR 20 秒是代价；填一把 key 就能切"),
 ]
 
 
@@ -121,38 +119,119 @@ class Recorder:
         with urllib.request.urlopen("http://127.0.0.1:%d/json" % PORT, timeout=10) as r:
             targets = json.loads(r.read().decode())
         pages = [t for t in targets if t.get("type") == "page"]
-        self.cdp = CDP(pages[0]["webSocketDebuggerUrl"])
+        url = pages[0]["webSocketDebuggerUrl"]
+        # 两条独立连接：主线程驱动交互，抓帧线程抓画面。
+        # 共用一条会互相抢消息（实测连接被直接关掉）。
+        self.cdp = CDP(url)
         self.cdp.send("Page.enable")
         self.cdp.send("Runtime.enable")
+        self.cap_cdp = CDP(url)
+        self.cap_cdp.send("Page.enable")
+
+    # ---------- 交互 ----------
+    def real_click(self, text):
+        """真实鼠标点击（Streamlit 绑的是 React 事件，JS .click() 不触发）。"""
+        box = self.cdp.js("""
+          (() => {
+            const norm = s => (s||'').replace(/\\s+/g,'');
+            const want = norm(%s);
+            let el = Array.from(document.querySelectorAll('button'))
+              .find(x => norm(x.innerText).includes(want));
+            if (!el) el = Array.from(document.querySelectorAll('label'))
+              .find(x => norm(x.innerText).includes(want));
+            if (!el) return null;
+            el.scrollIntoView({block:'center'});
+            const r = el.getBoundingClientRect();
+            return {x: r.left + r.width/2, y: r.top + r.height/2};
+          })()
+        """ % json.dumps(text))
+        if not box:
+            print("    [click] 找不到:", text)
+            return False
+        x, y = box["x"], box["y"]
+        for ev in ("mouseMoved", "mousePressed", "mouseReleased"):
+            p = {"type": ev, "x": x, "y": y}
+            if ev != "mouseMoved":
+                p.update({"button": "left", "clickCount": 1})
+            self.cdp.send("Input.dispatchMouseEvent", p)
+            time.sleep(0.1)
+        print("    [click]", text)
+        return True
+
+    def wait_text(self, needle, timeout=120):
+        return self.cdp.js("""
+          new Promise(r => {
+            const t0 = Date.now();
+            const iv = setInterval(() => {
+              const txt = document.body.innerText || '';
+              if (txt.includes(%s)) { clearInterval(iv); r(1); }
+              else if (Date.now() - t0 > %d) { clearInterval(iv); r(0); }
+            }, 400);
+          })
+        """ % (json.dumps(needle), timeout * 1000))
+
+    # ---------- 剧本 ----------
+    def play(self):
+        """按时间轴走一遍，让录屏里的画面和旁白对得上。
+
+        时序要点：**先点「开始分析」并等转写真的出结果**（本机 ASR 约 20 秒），
+        再切页签 —— 否则画面停在 spinner 上，旁白却在讲结果表，对不上。
+        """
+        steps = [
+            (0, 4, lambda: None),                       # 首页停留
+            (4, 5, lambda: self.real_click("开始分析")),  # 点开始分析
+            (5, 30, lambda: None),                      # 等转写（≈20 秒）
+            (30, 42, lambda: None),                     # 停在结果表上（旁白讲读数）
+            (42, 46, lambda: self.real_click("看图出题")),
+            (46, 56, lambda: None),
+            (56, 60, lambda: self.real_click("备课智能体")),
+            (60, 70, lambda: None),
+            (70, 74, lambda: self.real_click("情绪形象")),
+            (74, 84, lambda: None),
+            (84, 88, lambda: self.real_click("开源改造")),
+            (88, 100, lambda: None),
+        ]
+        for start, end, fn in steps:
+            wait = start - (time.time() - self.t0)
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                fn()
+            except Exception as e:
+                print("    [step] 出错:", str(e)[:80])
+        # 收尾多录 2 秒
+        time.sleep(2)
 
     # ---------- 抓帧 ----------
     def start_capture(self):
+        """定时抓帧。
+
+        先试过 Page.startScreencast（帧率更高），但 headless=new 下实测**一帧都收不到**；
+        改成定时 Page.captureScreenshot 轮询 —— 慢一点（~7 帧/秒）但稳定，
+        对 100 秒的演示视频完全够用（烧字幕后合成为 12 fps）。
+        """
         os.makedirs(self.frames_dir, exist_ok=True)
-        self.cdp.send("Page.startScreencast",
-                      {"format": "png", "everyNthFrame": 1, "maxWidth": W, "maxHeight": H})
-        self.cdp.on_screencast = self._on_frame
-        threading.Thread(target=self._capture_loop, daemon=True).start()
+        self._stop = False
+        self._cap_thread = threading.Thread(target=self._capture_loop, daemon=True)
+        self._cap_thread.start()
 
     def _capture_loop(self):
-        # startScreencast 需要持续 ack，否则只回第一帧
-        while not self.stop_flag:
-            time.sleep(0.08)
-
-    def _on_frame(self, data):
-        try:
-            img = Image.open(__import__("io").BytesIO(base64.b64decode(data)))
-            with self.lock:
-                self.frames.append((time.time() - self.t0, img.copy()))
-            self.cdp.send("Page.screencastFrameAck", {"sessionId": 1})
-        except Exception:
-            pass
+        while not self._stop:
+            t0 = time.time()
+            try:
+                r = self.cap_cdp.send("Page.captureScreenshot", {"format": "png"})
+                if r and r.get("data"):
+                    img = Image.open(__import__("io").BytesIO(base64.b64decode(r["data"])))
+                    with self.lock:
+                        self.frames.append((time.time() - self.t0, img.copy()))
+            except Exception:
+                pass
+            dt = time.time() - t0
+            time.sleep(max(0.03, 0.15 - dt))
 
     def stop_capture(self):
-        self.stop_flag = True
-        try:
-            self.cdp.send("Page.stopScreencast")
-        except Exception:
-            pass
+        self._stop = True
+        time.sleep(0.3)
 
     # ---------- 合成 ----------
     def compose(self, narrate=True):
@@ -200,28 +279,109 @@ class Recorder:
         return self.out_mp4
 
 
+def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="http://127.0.0.1:8503")
+    ap.add_argument("--out", default=os.path.join(HERE, "演示视频.mp4"))
+    ap.add_argument("--frames", default=os.path.join(HERE, "_frames"))
+    args = ap.parse_args()
+
+    rec = Recorder(args.url, args.out, args.frames)
+    print("[1] 起 Edge …")
+    if not rec.start_edge():
+        print("Edge 启动失败")
+        return 1
+    time.sleep(3)
+    rec.connect()
+    print("[2] 等页面渲染 …")
+    rec.cdp.js("""
+      new Promise(r => {
+        const t0 = Date.now();
+        const iv = setInterval(() => {
+          const txt = document.body.innerText || '';
+          if (txt.includes('华文小助手 v2.0')) { clearInterval(iv); r(1); }
+          else if (Date.now() - t0 > 60000) { clearInterval(iv); r(0); }
+        }, 400);
+      })
+    """)
+    # 关掉 Edge 首启弹窗
+    rec.cdp.js("""(() => {
+        const b = Array.from(document.querySelectorAll('button,div[role=button]'))
+          .find(x => (x.innerText||'').trim() === '明白');
+        if (b) { b.click(); return 1; } return 0; })()""")
+    time.sleep(1)
+
+    print("[3] 开始抓帧 + 走剧本 …")
+    rec.t0 = time.time()
+    rec.start_capture()
+    rec.play()
+    rec.stop_capture()
+    print("    抓到 %d 帧" % len(rec.frames))
+    if len(rec.frames) < 50:
+        print("    ！帧数太少，录屏可能失败")
+
+    print("[4] 烧字幕 + 合成 mp4 …")
+    out = rec.compose()
+    print("已生成 %s（%.1f MB）" % (out, os.path.getsize(out) / 2**20))
+
+    try:
+        rec.cdp.ws.close()
+    except Exception:
+        pass
+    subprocess.run(["taskkill", "/F", "/IM", "msedge.exe"], capture_output=True)
+    return 0
+
+
+
+
 class CDP:
+    """一个 CDP target 的两条连接。
+
+    screencast 的帧必须**持续 ack**，否则只回第一帧；
+    而 ack 又要走 send()——如果事件和命令共用一个 socket，
+    两个读取者会互相抢消息，send() 永远等不到自己的 id（实测会卡死）。
+    所以：self.ws 收发命令，self.ev_ws 只收事件帧。
+    """
+
     def __init__(self, url):
         self.ws = websocket.create_connection(url, timeout=180)
         self.id = 0
         self.on_screencast = None
-        self._thread = threading.Thread(target=self._reader, daemon=True)
-        self._thread.start()
+        self.ev_ws = None
+        try:
+            self.ev_ws = websocket.create_connection(url, timeout=300)
+        except Exception:
+            pass
+        if self.ev_ws:
+            threading.Thread(target=self._reader, daemon=True).start()
 
     def _reader(self):
         while True:
             try:
-                msg = json.loads(self.ws.recv())
+                msg = json.loads(self.ev_ws.recv())
             except Exception:
                 return
             if msg.get("method") == "Page.screencastFrame":
                 if self.on_screencast:
-                    self.on_screencast(msg["params"]["data"])
+                    try:
+                        self.on_screencast(msg["params"]["data"])
+                    except Exception:
+                        pass
+
+    def ack(self):
+        """确认一帧 —— 走事件连接，不与命令抢。"""
+        if self.ev_ws:
+            try:
+                self.ev_ws.send(json.dumps({"id": 9999, "method": "Page.screencastFrameAck",
+                                            "params": {"sessionId": 1}}))
+            except Exception:
+                pass
 
     def send(self, method, params=None):
         self.id += 1
         self.ws.send(json.dumps({"id": self.id, "method": method, "params": params or {}}))
-        deadline = time.time() + 120
+        deadline = time.time() + 300
         while time.time() < deadline:
             try:
                 msg = json.loads(self.ws.recv())
@@ -247,3 +407,7 @@ class CDP:
             with open(path, "wb") as f:
                 f.write(base64.b64decode(r["data"]))
         return path
+
+
+if __name__ == "__main__":
+    sys.exit(main())
