@@ -139,7 +139,7 @@ def page_image():
 def page_lesson():
     st.subheader("③ 备课智能体")
     st.caption("RAG 检索我的学科资料 → 多步规划 → 逐步执行 → 出一页备课单")
-    lesson = st.text_input("输入课文名称", "愚公移山")
+    lesson = st.text_input("输入课文名称", "丁香结")
     use_rag = st.checkbox("启用知识库（RAG）", value=True)
     engine = st.radio("引擎", ["本地优先", "云端优先"], horizontal=True)
     auto_confirm = st.checkbox("自动执行（关闭则每步在终端等待确认）", value=True)
@@ -154,10 +154,13 @@ def page_lesson():
                     out = LLM().ask("请为《%s》写一份备课方案。" % lesson, prefer=prefer)
             else:
                 with st.spinner("检索知识库并规划中..."):
-                    out, alarms = planner_agent(lesson, auto_confirm=auto_confirm, prefer=prefer)
+                    sheet = os.path.join(HERE, "备课单_%s.md" % lesson)
+                    out, alarms = planner_agent(lesson, auto_confirm=auto_confirm,
+                                                prefer=prefer, sheet_path=sheet)
                     if alarms:
                         st.warning("本次运行有 %d 个步骤命中注入特征：%s"
                                    % (len(alarms), "、".join("第%d步" % i for i, _ in alarms)))
+                    st.caption("备课单已保存到：%s" % sheet)
             st.markdown(out)
         except Exception as e:
             st.error("运行失败：%s" % e)

@@ -166,6 +166,8 @@ def main():
 
     # ① 口语陪练：真点「开始分析」→ 等结果
     print("[2] ① 口语陪练：真点按钮...")
+    wait_text(c, "开始分析", 60)   # 主区域可能比侧栏晚渲染，先等按钮出现
+    time.sleep(1)
     real_click(c, "开始分析")
     got = wait_text(c, "转写文本", 240)
     print("    出结果:", got)
@@ -178,28 +180,28 @@ def main():
     # ② 看图出题（不点按钮，避免 209 秒等待；只截页面）
     print("[3] 切到 ② 看图出题 ...")
     real_click(c, "看图出题")
-    time.sleep(3)
+    time.sleep(5)
     p = c.shot(os.path.join(OUT, "capstone_03_看图出题.png"))
     print("    ", p)
 
     # ③ 备课智能体
     print("[4] 切到 ③ 备课智能体 ...")
     real_click(c, "备课智能体")
-    time.sleep(3)
+    time.sleep(5)
     p = c.shot(os.path.join(OUT, "capstone_04_备课智能体.png"))
     print("    ", p)
 
     # ④ 情绪形象
     print("[5] 切到 ④ 情绪形象 ...")
     real_click(c, "情绪形象")
-    time.sleep(3)
+    time.sleep(5)
     p = c.shot(os.path.join(OUT, "capstone_05_情绪形象.png"))
     print("    ", p)
 
     # ⑤ 开源改造
     print("[6] 切到 ⑤ 开源改造 ...")
     real_click(c, "开源改造")
-    time.sleep(3)
+    time.sleep(5)
     p = c.shot(os.path.join(OUT, "capstone_06_开源改造.png"))
     print("    ", p)
 

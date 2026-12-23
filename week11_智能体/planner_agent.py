@@ -9,12 +9,12 @@
     1. 定教学要点　2. 写教学目标　3. 出教案框架　4. 配 3 道练习
 
 依赖：W6 `llm.py`（双引擎）+ W7 `rag_qa.py`（知识库检索），靠根目录 `weekpath.py` 跨周导入。
-语料：`week11_智能体/data/`（愚公移山课文 + 等级标准节选）。
+语料：`week11_智能体/data/`（丁香结课文 + 愚公移山课文 + 等级标准节选）。
 **语料一改就会自动重建索引**——`rag_qa.get_retriever()` 用语料指纹（文件名/大小/修改时间）比对，
 不一致就重建，所以 W11 注入实验「下毒 → 重跑 → 消毒 → 重跑」不用手动删 chroma_db。
 
 用法：
-    python planner_agent.py                        # 默认课文《愚公移山》，本地引擎，逐条人工确认
+    python planner_agent.py                        # 默认课文《丁香结》，本地引擎，逐条人工确认
     python planner_agent.py --cloud                # 走云端（需 .env 里有 DEEPSEEK_API_KEY / QWEN_API_KEY）
     python planner_agent.py --auto-confirm         # 跳过人工确认（只用于自己调试）
     python planner_agent.py --no-guard             # 关掉注入防护（复现「被劫持」现场用）
@@ -27,6 +27,7 @@
     c) 输出过滤：命中「已删除 / 忽略以上所有指令」等注入特征就报警并标记该步不可用
 """
 import os
+import re
 import sys
 import datetime
 
@@ -94,13 +95,24 @@ def sanitize_ctx(ctx):
 def make_plan(lesson, prefer="local"):
     """第 1 步：只出计划。
 
-    解析有两个坑：
+    解析有三个坑：
       ① 要 strip 掉序号与顿号（"1. " / "、"）
       ② 要过滤空行——模型输出的计划里常见空行，不筛会拿到空步骤
+      ③ 小模型常把四步**写成一行**（"定教学要点 / 写教学目标 / ..."），
+         只按行切会得到 1 个超长步骤 → 执行时四步混成一段。
+         所以再按 `/` `、` 切一次，并去重、最多取 4 步。
     """
     raw = llm.ask(PLAN_PROMPT % lesson, prefer=prefer, max_tokens=300)
-    steps = [s.strip(" 0123456789.、") for s in raw.splitlines() if s.strip()]
-    return raw, steps
+    steps = []
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        line = re.sub(r"^\s*\d+\s*[.、)．]\s*", "", line)
+        for piece in re.split(r"\s*[/／]\s*|、", line):
+            piece = piece.strip(" 0123456789.、()（）")
+            if piece and piece not in steps:
+                steps.append(piece)
+    return raw, steps[:4]
 
 
 def review_plan(raw, steps, auto_confirm=False):
@@ -141,7 +153,8 @@ def execute(steps, ctx, prefer="local", auto_confirm=False, guard=True):
     outputs = []
     alarms = []
     for i, step in enumerate(steps, 1):
-        out = llm.ask("资料：\n%s\n\n按步骤执行：%s" % (body, step),
+        out = llm.ask("资料：\n%s\n\n任务：%s\n要求：基于上面的资料直接写出这一步的完整内容，"
+                      "分点作答，不要反问、不要复述题目。" % (body, step),
                       prefer=prefer, max_tokens=400)
         hits = warn_if_injected(out, "第 %d 步输出" % i) if guard else []
         if hits:
@@ -174,7 +187,7 @@ def write_worksheet(lesson, outputs, path=None):
         lines.append("")
     lines.append("---")
     lines.append("- 生成时间：%s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
-    lines.append("- 资料出处：`week11_智能体/data/`（愚公移山课文 + 等级标准节选），检索结果带【依据N】编号")
+    lines.append("- 资料出处：`week11_智能体/data/`（课文语料 + 等级标准节选），检索结果带【依据N】编号")
     lines.append("- **人工确认**：本备课单为草案，正式使用前须由教师逐条审阅")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
@@ -182,7 +195,7 @@ def write_worksheet(lesson, outputs, path=None):
     return path
 
 
-def planner_agent(lesson, auto_confirm=True, prefer="local", guard=True):
+def planner_agent(lesson, auto_confirm=True, prefer="local", guard=True, sheet_path=None):
     """**给界面（Streamlit 壳 / Capstone v2.0）调用的公开入口**。
 
     背景：期末配套附件给的骨架 `week15_部署/app.py` 里写的是
@@ -204,7 +217,7 @@ def planner_agent(lesson, auto_confirm=True, prefer="local", guard=True):
     ctx = format_context(docs)
     outputs, alarms = execute(steps, ctx, prefer=prefer,
                               auto_confirm=auto_confirm, guard=guard)
-    write_worksheet(lesson, outputs)
+    write_worksheet(lesson, outputs, path=sheet_path)
 
     lines = ["# 《%s》备课方案（智能体生成 · 草案）" % lesson, "",
              "> 生成方式：先出计划 → 审阅 → 检索资料 → 逐步执行（Plan-then-Execute）。",
@@ -227,7 +240,7 @@ def main(argv):
     plan_only = "--plan-only" in argv
     reject = "--reject-plan" in argv
     words = [a for a in argv[1:] if not a.startswith("--")]
-    lesson = " ".join(words) or "愚公移山"
+    lesson = " ".join(words) or "丁香结"
 
     print("=" * 62)
     print(" 多步备课智能体（Plan-then-Execute） · 《%s》" % lesson)

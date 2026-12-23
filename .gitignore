@@ -60,3 +60,5 @@ _rec_profile/
 .cap/
 _cdp_profile*/
 .agents/
+_frames/
+_check/
