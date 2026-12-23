@@ -54,4 +54,8 @@ models/
 # Node (如果有)
 node_modules/
 npm-debug.log
-.agents/
+# 收官：浏览器录制用的临时 profile / 附件解压目录（不入库）
+_shot_profile/
+_rec_profile/
+.cap/
+_cdp_profile*/

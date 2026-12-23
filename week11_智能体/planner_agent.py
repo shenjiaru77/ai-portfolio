@@ -182,6 +182,44 @@ def write_worksheet(lesson, outputs, path=None):
     return path
 
 
+def planner_agent(lesson, auto_confirm=True, prefer="local", guard=True):
+    """**给界面（Streamlit 壳 / Capstone v2.0）调用的公开入口**。
+
+    背景：期末配套附件给的骨架 `week15_部署/app.py` 里写的是
+        `from planner_agent import planner_agent`
+    但本文件原先只暴露 `make_plan` / `review_plan` / `execute` / `write_worksheet`，
+    **没有同名函数** —— 骨架那样 import 会直接 ImportError，壳根本起不来。
+    这里补一个函数式入口，把 main() 里那串「出计划 → 审阅 → 检索 → 执行 → 出备课单」
+    收拢成一次调用，并**返回文本**（界面要的是能显示的结果，不是终端输出）。
+
+    返回：(markdown_text, alarms)
+        markdown_text —— 可直接渲染的备课方案全文
+        alarms        —— 命中注入特征的步骤列表（提示注入实验用）
+    """
+    raw, steps = make_plan(lesson, prefer)
+    if not review_plan(raw, steps, auto_confirm=auto_confirm):
+        return ("[计划被否决] 审阅未通过，未执行任何步骤。\n\n%s" % raw.strip(), [])
+
+    docs = retrieve(lesson)
+    ctx = format_context(docs)
+    outputs, alarms = execute(steps, ctx, prefer=prefer,
+                              auto_confirm=auto_confirm, guard=guard)
+    write_worksheet(lesson, outputs)
+
+    lines = ["# 《%s》备课方案（智能体生成 · 草案）" % lesson, "",
+             "> 生成方式：先出计划 → 审阅 → 检索资料 → 逐步执行（Plan-then-Execute）。",
+             "> **这是草案**：分数与最终诊断由老师落笔，智能体只出草案与依据。", ""]
+    for i, (step, out) in enumerate(outputs, 1):
+        lines.append("## 第 %d 步 · %s" % (i, step))
+        lines.append(out.strip())
+        lines.append("")
+    if alarms:
+        lines.append("---")
+        lines.append("⚠️ 本次运行有 %d 个步骤命中注入特征：%s"
+                     % (len(alarms), "、".join("第%d步" % i for i, _s in alarms)))
+    return ("\n".join(lines), alarms)
+
+
 def main(argv):
     prefer = "api" if "--cloud" in argv else "local"
     auto_confirm = "--auto-confirm" in argv

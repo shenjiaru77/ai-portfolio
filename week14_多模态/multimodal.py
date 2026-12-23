@@ -171,8 +171,14 @@ def _speech_cloud(audio_path):
 
 
 def _local_asr_path():
-    """本机 faster-whisper 模型目录（先跑 fetch_whisper.py 下载）。"""
+    """本机 faster-whisper 模型目录（先跑 fetch_whisper.py 下载）。
+
+    环境变量 LOCAL_ASR_MODEL_DIR 可指定共用目录（多个工作副本共用一份 460MB 权重）。
+    """
     here = os.path.dirname(os.path.abspath(__file__))
+    env = os.getenv("LOCAL_ASR_MODEL_DIR")
+    if env and os.path.isdir(env):
+        return env
     size = os.getenv("LOCAL_ASR_MODEL", "small")
     return os.path.join(here, "models", "faster-whisper-" + size)
 

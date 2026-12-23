@@ -61,11 +61,24 @@ PAUSE_MIN = 0.6      # 超过 0.6 秒算「明显停顿」
 PAUSE_LONG = 1.5     # 超过 1.5 秒算「长停顿」
 
 
+def _asr_dir():
+    """本机 ASR 模型目录。
+
+    优先用环境变量 LOCAL_ASR_MODEL_DIR —— 这样多个工作副本（worktree / 主目录）
+    可以共用同一份 460MB 权重，不必各下一份。
+    其次是本目录下的 models/faster-whisper-<size>。
+    """
+    env = os.getenv("LOCAL_ASR_MODEL_DIR")
+    if env and os.path.isdir(env):
+        return env
+    size = os.getenv("LOCAL_ASR_MODEL", "small")
+    return os.path.join(HERE, "models", "faster-whisper-" + size)
+
+
 def asr_words(audio_path):
     """开源项目②：faster-whisper（MIT）—— 转写 + 词级时间戳。"""
     from faster_whisper import WhisperModel
-    size = os.getenv("LOCAL_ASR_MODEL", "small")
-    path = os.path.join(HERE, "models", "faster-whisper-" + size)
+    path = _asr_dir()
     if not os.path.isdir(path):
         raise RuntimeError("模型未下载，请先运行：python fetch_whisper.py small")
     model = WhisperModel(path, device="cpu", compute_type="int8")
